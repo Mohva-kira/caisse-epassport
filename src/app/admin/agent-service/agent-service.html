@@ -1,0 +1,112 @@
+<div class="flex flex-col md:h-[calc(100vh-130px)] justify-between scrollbar-none">
+    <div class="w-full flex justify-end mt-4 px-6">
+      <button
+        *ngIf="!isLoading"
+        mat-icon-button
+        (click)="addNew()"
+        class="p-3 px-6 bg-primary hover:bg-primary-light text-black rounded-2xl font-medium text-sm transition-all duration-200 ease-in-out shadow-md hover:shadow-lg transform hover:scale-[1.02] active:scale-[0.98] flex items-center gap-2"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Nouveau
+      </button>
+  
+      <!-- Skeleton button -->
+      <div
+        *ngIf="isLoading"
+        class="p-3 px-6 rounded-2xl h-[44px] min-w-[120px] bg-gray-200 animate-pulse relative overflow-hidden"
+      >
+        <!-- Animation de shimmer -->
+        <div
+          class="absolute inset-0 bg-gradient-to-r from-transparent via-white/60 to-transparent animate-shimmer"
+        ></div>
+        <!-- Contenu skeleton -->
+        <div class="flex items-center gap-2 h-full">
+          <div class="w-4 h-4 bg-gray-300 rounded animate-pulse"></div>
+          <div class="w-16 h-4 bg-gray-300 rounded animate-pulse"></div>
+        </div>
+      </div>
+    </div>
+  
+    <app-modal-skeleton [isVisible]="isModalLoading" [showProgress]="true"> </app-modal-skeleton>
+    <app-error [isError]="isModalError" [message]="errorMessage"> </app-error>
+  
+    <app-confirm
+      [text]="'Voulez-vous vraiment activer ou désactiver cet élément ?'"
+      (onYes)="handleDelete()"
+      (onNo)="handleCancel()"
+      [isVisible]="showConfirm"
+    >
+    </app-confirm>
+  
+    <div class="w-full h-[calc(100vh-230px)] overflow-y-scroll flex px-6 scrollbar-hide">
+  
+      <!-- Graphique en camembert -->
+      
+  
+      <app-modal-skeleton [isVisible]="isModalLoading" [showProgress]="true"> </app-modal-skeleton>
+      <app-error [isError]="isModalError" [message]="errorMessage"> </app-error>
+  
+      <app-confirm
+        [text]="'Voulez-vous vraiment activer ou désactiver cet élément ?'"
+        (onYes)="handleDelete()"
+        (onNo)="handleCancel()"
+        [isVisible]="showConfirm"
+      >
+      </app-confirm>
+  
+      <!-- Tableau -->
+      <div class="flex-1 w-3/4 ml-6">
+        @if(isLoading){
+        <div class="w-full px-6">
+          <app-skeleton
+            *ngIf="isLoading"
+            [rows]="pageSize"
+            [columns]="columns.length"
+            [hasActions]="actions.length > 0"
+            [actionsCount]="actions.length"
+          >
+          </app-skeleton>
+        </div>
+        } @else { @if(user?.role?.name=== 'ADMIN'){
+        <div class="w-full px-6 bg-white rounded-lg shadow-sm border border-gray-200">
+          <div class="flex flex-col gap-4 mt-2">
+            
+          <h1 class="text-2xl font-bold text-gray-900 ">Gestion des paramètres des agents</h1>
+          <p class="font-light text-sm text-gray-500 mb-6 border-b border-gray-400 pb-4">Gérez les paramètres des agents de votre réseau.</p>
+          <app-admin-table
+            [columns]="columns"
+            [data]="data"
+            [filters]="filters"
+            [pagination]="pagination"
+            [actions]="actions"
+            (action)="onActionAdmin($event)"
+            (pageChange)="pagination.page = $event.page"
+          >
+          </app-admin-table>
+          </div>
+        </div>
+        } }
+      </div>
+    </div>
+  
+    <app-recapitulatif-modal
+      [isOpen]="showModal"
+      [user]="{
+        avatar: 'https://randomuser.me/api/portraits/women/68.jpg',
+        name: 'Cecile Mouantha',
+        id: 'b81ae80b',
+        account: '7362',
+        reference: 'qofauncwqo',
+        date: '07 Juin 2025, à 11:56',
+        montantDepot: '38.000',
+        montantTotal: '38.040',
+        frais: '40'
+      }"
+      (close)="showModal = false"
+      (confirm)="confirmerDepot()"
+    >
+    </app-recapitulatif-modal>
+  </div>
+  

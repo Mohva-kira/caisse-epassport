@@ -1,0 +1,68 @@
+
+<div class="w-full px-6">
+    
+  <div class="w-full flex items-center justify-center p-4">
+    <input type="text" placeholder="Rechercher par alias" (change)="getAlias($event.target.value)" class="w-1/2 h-12 rounded-2xl border bg-white border-gray-300 p-2">
+    <button mat-icon-button (click)="checkAlias()" class="w-12 h-12 ml-4 rounded-2xl bg-primary text-white flex items-center justify-center">
+      <ng-icon name="heroMagnifyingGlass"></ng-icon>
+    </button>
+  </div>
+    <app-modal-skeleton [isVisible]="isModalLoading" [showProgress]="true"> </app-modal-skeleton>
+    <app-error [isError]="isModalError" [message]="errorMessage"> </app-error>
+  
+    <app-confirm 
+    [text]="'Voulez-vous vraiment activer ou désactiver cet élément ?'"
+    (onYes)="handleDelete()"
+    (onNo)="handleCancel()"
+    [isVisible]="showConfirm">
+  </app-confirm>
+  
+    @if(isLoading){
+    <div class="w-full px-6">
+      <app-skeleton
+        *ngIf="isLoading"
+        [rows]="pageSize"
+        [columns]="columns.length"
+        [hasActions]="actions.length > 0"
+        [actionsCount]="actions.length"
+      >
+      </app-skeleton>
+    </div>
+    } @else {
+    <div class="w-full px-6">
+      @if(clientData) {
+        <div class="w-full flex gap-4 justify-center items-center px-6 mb-4">
+          <div class="w-1/2 h-full bg-white rounded-2xl p-6 shadow-sm">
+            <div class="flex justify-between border-b border-black pb-2">
+              <h2 class="text-xl font-semibold">Détails du client</h2>
+            </div>
+            <div class="flex flex-col gap-4"> 
+              <div class="flex justify-between border-b border-black pb-2">
+                <span class="font-medium mr-2">Nom complet :</span>
+                <span>{{clientData?.fullname}}</span>
+              </div>
+              <div class="flex justify-between border-b border-black pb-2">
+                <span class="font-medium mr-2">Date de naissance :</span>
+                <span>{{clientData?.bith_date}}</span>
+              </div>
+              <div class="flex justify-between border-b border-black pb-2">
+                <span class="font-medium mr-2">Adresse :</span>
+                <span>{{clientData?.adress}}</span>
+              </div>
+              <div class="flex justify-between border-b border-black pb-2">
+                <span class="font-medium mr-2">Racine compte :</span>
+                <span>{{clientData?.racine}}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      }@else {
+        <div class="w-full flex justify-center items-center">
+          <span class="text-gray-500">Veuillez entrer un alias pour rechercher un client</span>
+        </div>
+      }
+     
+    </div>
+    }
+  </div>
+  

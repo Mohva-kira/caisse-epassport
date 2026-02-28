@@ -1,0 +1,253 @@
+<div class="flex flex-col w-full px-6">
+  <div class="w-full flex gap-2 px-4">
+    <svg width="23" height="23" viewBox="0 0 23 23" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        fill-rule="evenodd"
+        clip-rule="evenodd"
+        d="M5.07284 4.82296C5.3742 4.77393 5.68351 4.75 6 4.75H16C16.2713 4.75 16.5676 4.76046 16.868 4.8122C19.8967 5.19938 21.75 7.62367 21.75 10.8198V16.1802C21.75 17.9249 21.2065 19.4433 20.1874 20.5358C19.1608 21.6364 17.7009 22.25 16 22.25H6C4.2991 22.25 2.83918 21.6364 1.81262 20.5358C0.793549 19.4433 0.25 17.9249 0.25 16.1802V10.8198C0.25 7.64568 2.07211 5.23221 5.07284 4.82296Z"
+        fill="#0047FF"
+        fill-opacity="0.7"
+      />
+      <path
+        fill-rule="evenodd"
+        clip-rule="evenodd"
+        d="M15.25 13.5C15.25 11.9812 16.4812 10.75 18 10.75H21.1429C22.0305 10.75 22.75 11.4695 22.75 12.3571V14.6429C22.75 15.5305 22.0305 16.25 21.1429 16.25H18C16.4812 16.25 15.25 15.0188 15.25 13.5Z"
+        fill="black"
+      />
+      <path
+        d="M1.58765 5.72067C2.41628 4.70462 3.60333 4.0233 5.07315 3.82284C5.37451 3.77382 5.68382 3.74988 6.00031 3.74988H16.0003C16.2716 3.74988 16.568 3.76034 16.8683 3.81208C17.6858 3.91659 18.4176 4.16949 19.0505 4.54591L19.005 4.13564C18.7673 1.98969 16.9179 0.354381 14.7914 0.589987L4.94683 1.68069C2.93377 1.90373 1.53004 3.7083 1.58765 5.72067Z"
+        fill="black"
+      />
+    </svg>
+
+    <h1>Solde cumulé :</h1>
+    <span class="font-bold"> 4 300 000 F </span>
+  </div>
+
+  <div class="w-full bg-slate-100 p-4 rounded-md flex items-center justify-center gap-3">
+    <!-- Variante erreur -->
+    <div class="flex flex-col w-56">
+      <label
+        for="operationType"
+        class="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500"
+      >
+        Type d'opération
+      </label>
+      <div class="relative">
+        <span
+          class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3"
+          [ngClass]="typeError ? 'text-red-500' : 'text-primary/60'"
+        >
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            viewBox="0 0 24 24"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </span>
+
+        <select
+          id="operationType"
+          [(ngModel)]="selectedType"
+          (ngModelChange)="onTypeChange($event)"
+          (blur)="touchedType = true"
+          class="peer w-full appearance-none rounded-md pl-9 pr-10 py-2 text-sm transition focus:outline-none border bg-white text-gray-800 focus:ring-2"
+          [ngClass]="
+            typeError
+              ? 'border-red-400 bg-red-50 text-red-700 focus:border-red-500 focus:ring-red-300'
+              : 'border-gray-300 hover:border-gray-400 focus:border-primary focus:ring-primary/40'
+          "
+        >
+          <option value="">-- Sélectionner --</option>
+          <option value="all">Tous</option>
+          <option value="depot">Dépôt</option>
+          <option value="retrait">Retrait</option>
+          <option value="facture">Paiement de facture</option>
+          <option value="rechargement">Rechargement de carte</option>
+          <option value="ouverture">Ouverture de compte</option>
+        </select>
+
+        <span
+          class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2"
+          [ngClass]="typeError ? 'text-red-400' : 'text-gray-400 peer-focus:text-primary'"
+        >
+          <svg
+            class="w-4 h-4 transition-transform peer-focus:rotate-180"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </span>
+      </div>
+      <p *ngIf="typeError" class="mt-1 text-[11px] text-red-600">Veuillez choisir un type.</p>
+      <p *ngIf="!typeError && selectedType" class="mt-1 text-[11px] text-green-600">
+        Type sélectionné.
+      </p>
+    </div>
+
+    <!-- Variante disabled -->
+    <!-- <div class="flex flex-col w-56 opacity-60">
+    <label for="operationTypeDisabled" class="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500">
+      Type (désactivé)
+    </label>
+    <div class="relative">
+      <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </span>
+      <select
+        id="operationTypeDisabled"
+        disabled
+        class="w-full appearance-none rounded-md border border-gray-300 bg-gray-100 pl-9 pr-10 py-2 text-sm text-gray-500 cursor-not-allowed"
+      >
+        <option>Non disponible</option>
+      </select>
+      <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-gray-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </span>
+    </div>
+  </div> -->
+
+    <!-- Date Début -->
+    <div class="flex flex-col">
+      <label for="start" class="text-xs text-gray-500 mb-1">Date début</label>
+      <div class="relative">
+        <input
+          [value]="start_date"
+          id="startDate"
+          type="date"
+          class="border bg-white border-gray-300 rounded px-3 py-2 ml-6"
+          (change)="onStartDateChange($event)"
+          class="border rounded-md pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+        <span class="absolute left-2 top-2.5 text-gray-400"> 📅 </span>
+      </div>
+    </div>
+
+    <!-- Date Fin -->
+    <div class="flex flex-col">
+      <label for="end" class="text-xs text-gray-500 mb-1">Date fin</label>
+      <div class="relative">
+        <input
+          [value]="end_date"
+          id="endDate"
+          type="date"
+          class="border bg-white border-gray-300 rounded px-3 py-2 ml-6"
+          (change)="onEndDateChange($event)"
+          class="border rounded-md pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+        <span class="absolute left-2 top-2.5 text-gray-400"> 📅 </span>
+      </div>
+    </div>
+
+    <!-- Boutons Rechercher et Réinitialiser -->
+    <div class="flex items-center justify-center mt-4 gap-2 ml-2">
+      <button
+        (click)="search()"
+        class="flex items-center gap-2 bg-primary text-black px-4 py-2 rounded-md text-sm hover:bg-primary/90 font-medium"
+      >
+        🔍 Rechercher
+      </button>
+      <button
+        (click)="resetFilter()"
+        class="flex items-center gap-2 bg-primary text-black px-4 py-2 rounded-md text-sm hover:bg-primary/90 font-medium"
+      >
+        ♻️ Réinitialiser
+      </button>
+    </div>
+
+    <!-- Bouton Exporter -->
+    <div class="ml-auto mt-4">
+      <button
+        class="bg-primary text-black px-4 py-2 rounded-md text-sm flex items-center gap-1 hover:bg-primary/90 font-medium"
+      >
+        <select
+          *ngIf="!isExporting"
+          (change)="exportExcelClient($event.target)"
+          name="export"
+          class="w-full bg-primary text-black px-4 font-medium cursor-pointer"
+          id="export"
+        >
+          <option value="" disabled selected>Exporter</option>
+          <option value="excel">EXCEL</option>
+          <option value="pdf">PDF</option>
+          <option value="csv">CSV</option>
+        </select>
+      </button>
+    </div>
+
+    <div
+      *ngIf="isExporting"
+      class="p-3 px-6 rounded-2xl h-[44px] min-w-[120px] bg-gray-200 animate-pulse relative overflow-hidden"
+    >
+      <!-- Animation de shimmer -->
+      <div
+        class="absolute inset-0 bg-gradient-to-r from-transparent via-white/60 to-transparent animate-shimmer"
+      ></div>
+      <!-- Contenu skeleton -->
+      <div class="flex items-center gap-2 h-full">
+        <div class="w-4 h-4 bg-gray-300 rounded animate-pulse"></div>
+        <div class="w-16 h-4 bg-gray-300 rounded animate-pulse"></div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="w-full h-[250px] mt-4 mb-10 bg-slate-100 rounded-2xl flex flex-col items-center justify-center shadow-lg p-8"
+  >
+    <h1 class="w-full flex justify-start mb-4 font-bold">Graphique des opérations</h1>
+    <app-card-chart class="w-full h-[250px]"></app-card-chart>
+  </div>
+
+  <div class="w-full bg-slate-100 rounded-2xl flex items-center justify-center shadow-lg p-0">
+    @if(isLoading){
+    <div class="w-full px-6">
+      <app-skeleton
+        *ngIf="isLoading"
+        [rows]="pageSize"
+        [columns]="columns.length"
+        [hasActions]="actions.length > 0"
+        [actionsCount]="actions.length"
+      >
+      </app-skeleton>
+    </div>
+    } @else { @if(user?.role?.name=== 'ADMIN'){
+    <div class="w-full px-6">
+      <app-admin-table
+        [columns]="columns"
+        [data]="selectedOpData"
+        [filters]="filters"
+        [pagination]="pagination"
+        [actions]="actions"
+        (action)="onActionAdmin($event)"
+        (pageChange)="onPageChange($event)"
+      >
+      </app-admin-table>
+    </div>
+    }@else {
+    <div class="w-full px-6">
+      <app-table
+        [columns]="columns"
+        [data]="selectedOpData"
+        [filters]="filters"
+        [pagination]="pagination"
+        (pageChange)="onPageChange($event)"
+        [actions]="actions"
+        (action)="onAction($event)"
+        (filterChange)="onFilterChange($event)"
+      >
+      </app-table>
+    </div>
+    } }
+  </div>
+</div>

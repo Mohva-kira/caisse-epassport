@@ -1,0 +1,63 @@
+<div *ngIf="isOpen" class="flex items-center justify-center w-full h-full z-50">
+    <div class="bg-white rounded-2xl shadow-lg w-[560px] p-6 relative">
+  
+      <!-- Bouton fermeture -->
+      <button 
+        (click)="onClose()" 
+        class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+        ✕
+      </button>
+  
+      <!-- Titre -->
+      <h2 class="text-lg font-semibold mb-2">Authentification</h2>
+      <hr class="mb-4"/>
+  
+      <!-- Sous-titre -->
+      <h3 class="text-base font-semibold text-black">Code secret</h3>
+      <p class="text-sm text-gray-500 mb-6">
+        Veuillez saisir votre code secret pour effectuer le dépôt.
+      </p>
+  
+      <!-- Champs PIN -->
+      <div class="flex justify-center space-x-4 mb-4">
+        <ng-container *ngFor="let c of code; let i = index">
+          <input
+            [id]="'code-' + i"
+            maxlength="1"
+            type="password"
+            [ngClass]="{
+              'border-red-500 focus:ring-red-500': errorMessage,
+              'border-gray-300 focus:ring-primary': !errorMessage
+            }"
+            class="w-12 h-12 text-center border-2 rounded-full text-lg font-medium focus:outline-none focus:ring-2"
+            [(ngModel)]="code[i]"
+            (input)="onInput($event, i)"
+            (keydown)="onBackspace($event, i)"
+          />
+        </ng-container>
+      </div>
+
+      <!-- Message d'erreur -->
+      <div *ngIf="errorMessage" class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+        <p class="text-sm text-red-600 text-center">{{ errorMessage }}</p>
+      </div>
+
+      <!-- Bouton confirmer -->
+      <button 
+        (click)="onConfirm()" 
+        class="w-full py-3 rounded-2xl bg-primary text-black font-medium hover:bg-purple-700">
+        Confirmer
+      </button>
+
+      <!-- Lien oublié -->
+      <div class="text-center mt-4">
+        <a 
+          (click)="onForgotPassword(); $event.preventDefault()" 
+          class="text-sm text-gray-500 hover:underline cursor-pointer">
+          Code secret oublié ?
+        </a>
+      </div>
+  
+    </div>
+  </div>
+  

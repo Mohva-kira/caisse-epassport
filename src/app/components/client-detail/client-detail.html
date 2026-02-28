@@ -1,0 +1,108 @@
+<div class="w-full h-[90vh] py-4 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 overflow-y-auto flex flex-col px-6">
+  <!-- Header avec bouton fermer -->
+  <div class="w-full flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold text-gray-800">Détails du Client</h2>
+    <button
+      (click)="closeDialog()"
+      class="p-2 hover:bg-gray-200 rounded-full transition-all duration-200"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Informations du client -->
+  <div class="w-full bg-gray-100 h-1/2 rounded-2xl p-6 mb-2">
+    <h3 class="text-lg font-bold w-full border-b border-gray-400 pb-3 mb-4">Informations du Client</h3>
+    <div class="grid grid-cols-2 gap-4">
+      <div class="flex justify-between py-2">
+        <span class="text-sm font-semibold text-gray-700">ID :</span>
+        <span class="text-sm text-gray-900">{{ client?.id || 'N/A' }}</span>
+      </div>
+      <div class="flex justify-between py-2">
+        <span class="text-sm font-semibold text-gray-700">Nom complet :</span>
+        <span class="text-sm text-gray-900">{{ client?.fullname || 'N/A' }}</span>
+      </div>
+      <div class="flex justify-between py-2">
+        <span class="text-sm font-semibold text-gray-700">Date de naissance :</span>
+        <span class="text-sm text-gray-900">{{ formatDate(client?.bith_date) || 'N/A' }}</span>
+      </div>
+      <div class="flex justify-between py-2">
+        <span class="text-sm font-semibold text-gray-700">Adresse :</span>
+        <span class="text-sm text-gray-900">{{ client?.adress || 'N/A' }}</span>
+      </div>
+      <div class="flex justify-between py-2">
+        <span class="text-sm font-semibold text-gray-700">Type de client :</span>
+        <span class="text-sm text-gray-900">{{ getTypeClientLabel(client?.type_client) || 'N/A' }}</span>
+      </div>
+      <div class="flex justify-between py-2">
+        <span class="text-sm font-semibold text-gray-700">Racine :</span>
+        <span class="text-sm text-gray-900">{{ client?.racine || 'N/A' }}</span>
+      </div>
+      <div class="flex justify-between py-2">
+        <span class="text-sm font-semibold text-gray-700">Statut :</span>
+        <span
+          [ngClass]="client?.activate ? 'text-green-600' : 'text-red-600'"
+          class="text-sm font-semibold"
+        >
+          {{ client?.activate ? 'Actif' : 'Inactif' }}
+        </span>
+      </div>
+      <div class="flex justify-between py-2">
+        <span class="text-sm font-semibold text-gray-700">Date de création :</span>
+        <span class="text-sm text-gray-900">{{ formatDate(client?.createdAt) || 'N/A' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tableau des 5 dernières opérations -->
+  <div class="w-full bg-white h-1/2 rounded-2xl p-6 shadow-sm">
+    <h3 class="text-lg font-bold w-full border-b border-gray-400 pb-3 mb-4">
+      5 Dernières Opérations
+    </h3>
+
+    @if(isLoadingOperations) {
+      <app-skeleton [rows]="5" [columns]="5" [hasActions]="false" [actionsCount]="0"></app-skeleton>
+    } @else {
+      @if(operations.length === 0) {
+        <div class="text-center py-8 text-gray-500">
+          <p>Aucune opération trouvée pour ce client.</p>
+        </div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-700">Référence</th>
+                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-700">Service</th>
+                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-700">Montant</th>
+                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-700">Statut</th>
+                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-700">Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let operation of operations" class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="py-3 px-4 text-sm text-gray-900">{{ operation?.reference || 'N/A' }}</td>
+                <td class="py-3 px-4 text-sm text-gray-900">
+                  {{ operation?.service?.name || 'N/A' }}
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-900 font-semibold">
+                  {{ formatAmount(operation?.amount) }} {{ operation?.currency || 'XOF' }}
+                </td>
+                <td class="py-3 px-4 text-sm">
+                  <span [ngClass]="getStatusClass(operation?.status)" class="font-semibold">
+                    {{ getStatusLabel(operation?.status) }}
+                  </span>
+                </td>
+                <td class="py-3 px-4 text-sm text-gray-600">
+                  {{ formatDate(operation?.createdAt) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </div>
+</div>

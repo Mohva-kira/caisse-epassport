@@ -1,0 +1,153 @@
+<div class="max-h-screen h-full bg-white p-6 overflow-y-auto">
+  <div class="mb-6">
+    <button 
+      (click)="close()" 
+      class="text-blue-600 cursor-pointer hover:underline flex items-center bg-transparent border-none text-sm"
+    >
+      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+      </svg>
+      Retour
+    </button>
+  </div>
+
+  <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-lg p-8">
+    <!-- Titre -->
+    <div class="text-center mb-6">
+      <h1 class="text-2xl font-bold mb-2 text-black">Détails du Voucher E-Passport</h1>
+      <div class="text-sm text-gray-600">
+        Référence: <span class="font-mono font-semibold">{{ operation?.id }}</span>
+      </div>
+    </div>
+
+    <!-- Informations du Voucher -->
+    <div class="mb-6 border border-gray-300 rounded-lg">
+      <div class="bg-orange-500 text-white px-4 py-2 font-semibold">
+        Informations du Voucher
+      </div>
+      <div class="p-4 space-y-2">
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="text-gray-700 font-medium">Code Voucher :</span>
+          <span class="text-black font-mono font-semibold text-lg">{{ operation?.code }}</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="text-gray-700 font-medium">Type de Passport :</span>
+          <span class="text-black">{{ getTypePassportLabel(operation?.param_agent?.type_passport?.name) }} ({{ operation?.param_agent?.type_passport?.name }})</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="text-gray-700 font-medium">Type de Voucher :</span>
+          <span class="text-black">{{ getTypeVoucherLabel(operation?.param_agent?.type_voucher?.name) }} ({{ operation?.param_agent?.type_voucher?.name  }})</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="text-gray-700 font-medium">Montant :</span>
+          <span class="text-black font-semibold">{{ formatAmount(operation?.param_agent?.price) }} XOF</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="text-gray-700 font-medium">Frais :</span>
+          <span class="text-black">{{ formatAmount(operation?.param_agent?.fee || 0) }} XOF</span>
+        </div>
+       
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="text-gray-700 font-medium">Statut :</span>
+          <span [ngClass]="getStatusClass(operation?.status)" class="font-semibold">
+            {{ getStatusLabel(operation?.status) }}
+          </span>
+        </div>
+        <div class="flex justify-between items-center py-2">
+          <span class="text-gray-700 font-medium">Date de création :</span>
+          <span class="text-black">{{ formatDate(operation?.createdAt) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Informations de l'Opération -->
+  
+
+    <!-- Informations du Bénéficiaire et du Demandeur -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <!-- Bénéficiaire -->
+      <div class="border border-gray-300 rounded-lg">
+        <div class="bg-orange-500 text-white px-4 py-2 font-semibold">
+          Informations du Bénéficiaire
+        </div>
+        <div class="p-4 space-y-2">
+          <div class="flex justify-between items-center py-2 border-b border-gray-200">
+            <span class="text-gray-700 font-medium">Nom :</span>
+            <span class="text-black">{{ operation?.beneficiary_lastname }}</span>
+          </div>
+          <div class="flex justify-between items-center py-2 border-b border-gray-200">
+            <span class="text-gray-700 font-medium">Prénom :</span>
+            <span class="text-black">{{ operation?.beneficiary_firstname }}</span>
+          </div>
+          <div class="flex justify-between items-center py-2">
+            <span class="text-gray-700 font-medium">Téléphone :</span>
+            <span class="text-black">{{ operation?.beneficiary_phone }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Demandeur -->
+      <div class="border border-gray-300 rounded-lg">
+        <div class="bg-orange-500 text-white px-4 py-2 font-semibold">
+          Informations du Demandeur
+        </div>
+        <div class="p-4 space-y-2">
+          <div class="flex justify-between items-center py-2 border-b border-gray-200">
+            <span class="text-gray-700 font-medium">Nom :</span>
+            <span class="text-black">{{ operation?.requerent_lastname }}</span>
+          </div>
+          <div class="flex justify-between items-center py-2 border-b border-gray-200">
+            <span class="text-gray-700 font-medium">Prénom :</span>
+              <span class="text-black">{{ operation?.requerent_firstname }}</span>
+          </div>
+          <div class="flex justify-between items-center py-2">
+            <span class="text-gray-700 font-medium">Téléphone :</span>
+            <span class="text-black">{{ operation?.requerent_phone }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- QR Code -->
+    <div class="mt-6 border border-gray-300 rounded-lg" *ngIf="operation?.qr_image">
+      <div class="bg-gray-800 text-white px-4 py-2 font-semibold">
+        Code QR
+      </div>
+      <div class="p-4 flex flex-col items-center">
+        <div class="bg-white p-4 rounded-lg mb-4 inline-block border border-gray-300">
+          <img 
+            [src]="operation.qr_image" 
+            alt="QR Code" 
+            class="w-64 h-64"
+          />
+        </div>
+        <button 
+          (click)="downloadQR()"
+          class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-medium"
+        >
+          Télécharger le QR Code
+        </button>
+      </div>
+    </div>
+
+    <!-- Bouton Confirmer et Imprimer -->
+    <div class="mt-6 flex justify-center" *ngIf="operation?.status !== 'confirmed'">
+      <button 
+        (click)="openConfirmAndPrintModal()"
+        [disabled]="isConfirming"
+        class="px-8 py-3 bg-orange-500 hover:bg-orange-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors font-semibold text-lg flex items-center gap-2 shadow-md hover:shadow-lg"
+      >
+        <svg *ngIf="isConfirming" class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <svg *ngIf="!isConfirming" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+        </svg>
+        {{ isConfirming ? 'Confirmation en cours...' : 'Confirmer et Imprimer' }}
+      </button>
+    </div>
+  </div>
+</div>

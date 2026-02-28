@@ -1,0 +1,535 @@
+
+import { Component, OnInit, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { AdminTable } from '../../components/admin-table/admin-table';
+import { RecapitulatifModal } from '../../components/recapitulatif-modal/recapitulatif-modal';
+import { Chart, ChartConfiguration, registerables } from 'chart.js';
+import { MatDialog } from '@angular/material/dialog';
+import { OperationServices } from '../../services/operation-services';
+import { DepotServices } from '../../pages/depot/depot-services';
+import { ClientService } from '../../services/client-service';
+import { ToastService } from '../../components/toast-component/toats-service';
+import { ServiceServicesList } from '../../pages/services/service-services-list';
+import { AllFieldsFormComponent } from '../../components/form-dialog/form-dialog.component';
+import { TablePagination } from '../../components/table/table';
+import { currentService, currentUser } from '../../constants/state';
+import { accountFields, agenceFields, agentFields } from '../../constants/fields';
+import { Direction } from '@angular/cdk/bidi';
+import { isTokenExpiredPayload } from '../../auth-guard';
+import { Skeleton } from '../../components/skeleton/skeleton';
+import { ModalSkeleton } from '../../components/modal-skeleton/modal-skeleton';
+import { SuccessModal } from '../../components/success-modal/success-modal';
+import { AuthModal } from '../../components/auth-modal/auth-modal';
+import { Error } from '../../components/error/error';
+import { NgIconComponent, provideIcons } from '@ng-icons/core';
+import { heroCheckCircle, heroTrash, heroXCircle } from '@ng-icons/heroicons/outline';
+import { Confirm } from '../../components/confirm/confirm';
+import { AgentDetail } from '../agent-detail/agent-detail';
+import { TabsModal } from '../../components/tabs-modal/tabs-modal';
+import { TypeVoucherService } from './type-voucher-service';
+
+
+@Component({
+  selector: 'app-type-voucher',
+  imports: [CommonModule, AdminTable, RecapitulatifModal, Skeleton, ModalSkeleton, AuthModal, SuccessModal, Error, NgIconComponent, Confirm],
+  providers: [provideIcons({ heroTrash, heroCheckCircle, heroXCircle })],
+  templateUrl: './type-voucher.html',
+  styleUrl: './type-voucher.css',
+})
+export class TypeVoucher {
+  constructor(
+    private dialog: MatDialog,
+    private cdr: ChangeDetectorRef,
+    private operationService: OperationServices,
+    private depotService: DepotServices,
+    private clientService: ClientService,
+    private ToastService: ToastService,
+    private services_service: ServiceServicesList,
+    private typeVoucherService: TypeVoucherService,
+  ) {}
+
+  showModal = false;
+  showConfirm: boolean = false;
+
+  // Données pour le graphique en camembert
+  chartData = [
+    { label: 'Bouke', value: 356138, percentage: 40 },
+    { label: 'Koumassi', value: 267103, percentage: 30 },
+    { label: 'Abidjan', value: 178069, percentage: 20 },
+    
+  ];
+
+  chartColors = [
+    '#FF6B35', // Orange pour Orange Money
+    '#4F46E5', // Bleu pour Wave
+    '#10B981', // Vert pour Free Money
+    '#F59E0B'  // Jaune pour Wari
+  ];
+
+  // Configuration des colonnes pour le tableau
+  columns = [
+   
+    {
+      key: 'name',
+      label: 'Nom ',
+      type: 'text',
+      sortable: true
+    },
+    {
+      key: 'description',
+      label: 'Description',
+      type: 'text',
+      sortable: true
+    },
+ 
+    {
+      key: 'createdAt',
+      label: 'Date de création',
+      type: 'date',
+      format: 'date',
+      sortable: true
+    },
+    
+    {
+      key: 'activate',
+      label: 'Statut',
+      type: 'activate',
+      sortable: true
+    }
+  ];
+
+  // Données du tableau
+  data = [
+    
+  ];
+
+  filters = { search: '', status: '', role: '' };
+  pagination = { page: 1, pageSize: 10, total: 0 };
+  actions = [
+    { id: 'view', label: 'Voir', icon: 'heroEye', color: 'text-blue-600' },
+    { id: 'edit', label: 'Modifier', icon: 'edit', color: 'text-green-600',  },
+    { id: 'delete', label: 'Supprimer', icon: 'delete', color: 'text-red-600', confirm: true }
+  ];
+
+  // Données mock
+  
+    services :  any = currentService()
+
+    operationData: any
+
+  isLoading: boolean = true;
+  isModalLoading: boolean = false;
+  isModalError: boolean = false;
+  isExporting = false;
+  filtersValues: any = {};
+  
+  fetchPagination: TablePagination = { page: 0, pageSize: 10, total: 0 };
+  start_date: string | null = null;
+  end_date: string | null = null;
+  myService: any
+  myReceipt: any
+  reference: string | null = null;
+  filterAmount: number = 0;
+  fields : any = agenceFields;
+  step: number = 0;
+  showAuthModal: boolean = false;
+  authCode: number = 0;
+  user: any = currentUser();
+  clientAccount: any = null;
+  amount: number = 0;
+  isError: boolean = false;
+  errorMessage: string = '';
+  showSuccessModal: boolean = false;
+  successMessage: string = 'L\'agent a été créé avec succès.';
+  currentDate: Date = new Date();
+  direction: Direction = 'ltr';
+  fields2: any = agentFields;
+  agentData: any = null;
+  accountData: any = null;
+  pageSize: number = 10;
+  zoneName: any = null;
+  zoneLongitude: any = null;
+  zoneLatitude: any = null;
+  isZoneLoading: boolean = false;
+  zones: any = [];
+  selectedZone: any = null;
+  selectedAgent: any = null;
+  chartDataByZone: any = [];
+  isChartLoading: boolean = false;
+  countries: any = [];
+  formTabs: any[] = [
+
+    {
+      label: 'Agents',
+      icon: 'heroMap',
+      value: 'agents',
+      step: 0
+    },
+  ];
+  createdAgence: any = null;
+  createdAgent: any = null;
+
+  formStep: number = 0;
+
+  selectedTypeVoucher: any = null;
+
+  ngOnInit(): void {
+    this.loadData()
+  }
+
+  ngAfterViewInit(): void {
+    // Ne pas créer le chart ici, attendre les données
+  }
+
+  loadData() {
+    console.log('Loading data..., services', this.services);
+    this.isLoading = true;
+    this.isChartLoading = true;
+    
+    this.typeVoucherService.get_type_vouchers().subscribe({
+      next: (response) => {
+        console.log('Types de vouchers récupérés avec succès:', response);
+        this.data = response.data || [];
+        this.pagination.total = response.data?.length;
+        this.isLoading = false;
+        this.isError = false;
+        this.cdr.detectChanges();
+      },
+    });
+
+
+    this.pagination.total = this.data.length;
+  }
+
+
+
+  openDialog(action: 'add' | 'edit', data?: any) {
+    let varDirection: Direction;
+    if (localStorage.getItem('isRtl') === 'true') {
+      varDirection = 'rtl';
+    } else {
+      varDirection = 'ltr';
+    }
+
+    // Préparer les données pour l'édition
+    let distributeursData: any = {};
+    let accountData: any = {};
+
+    if (action === 'edit' && data) {
+      console.log('Données de l\'agent pour édition:', data);
+      
+      // Mapper les données de l'agent - s'assurer que toutes les propriétés sont présentes
+      distributeursData = {
+        firstname: data.firstname || data.first_name || '',
+        lastname: data.lastname || data.last_name || '',
+        phone_number: data.phone_number || data.phone || '',
+        email: data.email || '',
+        address: data.address || '',
+        zone_id: data.zone_id || data.zone?.id || data.zone_id || '',
+        agent_code: data.agent_code || data.code || '',
+        type_agent: data.type_agent || data.type || '',
+      };
+
+      this.step = 3
+      this.formStep = 1;
+
+      // Inclure toutes les autres propriétés de l'agent
+      Object.keys(data).forEach(key => {
+        if (!distributeursData.hasOwnProperty(key)) {
+          distributeursData[key] = data[key];
+        }
+      });
+
+      console.log('Données mappées de l\'agent:', distributeursData);
+
+      // Mapper les données du compte si disponibles
+      if (data.account) {
+        accountData = {
+          account_number: data.account.account_number || '',
+          alias: data.account.alias || '',
+          account_type: data.account.account_type || data.account.type || '',
+          currency: data.account.currency || '',
+          status: data.account.status || data.account.state || '',
+          opening_date: data.account.opening_date || data.account.createdAt || data.account.created_at || ''
+        };
+        console.log('Données mappées du compte:', accountData);
+      } else {
+        console.warn('Aucune donnée de compte trouvée pour l\'agent');
+      }
+    }
+
+    const dialogRef = this.dialog.open(TabsModal, {
+      width: '60vw',
+      maxWidth: '100vw',
+      data: {
+        distributeurs: action === 'edit' ? distributeursData : data,
+        accountData: action === 'edit' ? accountData : null,
+        action,
+        step: this.step,
+        fields: this.step < 2 ? this.fields : this.fields2,
+        formTabs: this.formTabs,
+        formStep: this.formStep,
+        onNextCall: this.formNext.bind(this), // Passez la fonction ici
+      
+        onPreviousCall: () => {
+          console.log('Previous call Step:', this.step);
+          if(this.step === 3){
+            this.step = this.step - 2;
+            this.formStep = this.formStep - 1;
+      
+            return;
+          }
+          if(this.step === 1){
+            this.step = this.step - 1;
+            this.formStep = this.formStep - 1;
+            this.dialog.closeAll();
+            return;
+          }
+          this.step = this.step - 1;
+          this.formStep = this.formStep - 1;
+          
+          return;
+        },
+      },
+      direction: varDirection,
+      autoFocus: false,
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.step = 0;
+        this.formStep = 0;
+        this.agentData = null;
+        this.accountData = null;
+        this.cdr.detectChanges();
+        this.cdr.markForCheck();
+        if (action === 'add') {
+          this.loadData();
+        }
+        
+        setTimeout(() => {
+          this.cdr.detectChanges();
+        }, 0);
+      }
+    });
+  }
+
+
+  formNext(data: any) {
+    this.step++;
+    console.log('Step:', this.step);
+    this.formStep++;
+
+    if (data.amount) {
+      this.amount = data.amount;
+    }
+
+    if (this.step === 1) {
+      
+      this.createTypePassport(data);
+      this.dialog.closeAll();
+      this.cdr.detectChanges();
+  
+
+    }
+
+
+    
+
+    
+
+
+  }
+
+createTypePassport(data: any) {
+  this.typeVoucherService.create_type_voucher(data).subscribe({
+    next: (res) => {
+      console.log('Type de voucher créé avec succès:', res);
+      this.ToastService.show('Type de voucher créé avec succès', "success" )
+      this.dialog.closeAll()
+      this.loadData();
+      this.cdr.detectChanges();
+    },
+    error: (err) => {
+      console.error('Erreur lors de la création de l\'type de voucher:', err?.message);
+      this.ToastService.show('Une erreur c\'est produite lors de la création de l\'type de voucher', "error" )
+      this.dialog.closeAll()
+      this.loadData();
+      this.cdr.detectChanges();
+    },
+  });
+}
+
+
+     
+
+  validerCode(e: any) {
+    console.log('Code entré:', e);
+    this.authCode = e;
+    this.showAuthModal = false;
+    this.step = 0;
+
+    this.isModalLoading = true;
+    const data = {
+      operation: {
+        debit_account_number: this.user?.agent?.account?.account_number || 'string',
+        credit_account_number: this.clientAccount?.account_number || 'string',
+        amount: +this.amount,
+        currency: 'XOF',
+        description: 'Dépôt via agence',
+        service_id: 1,
+        username: this.user?.username || 'string',
+        password: e,
+      },
+      remettant: {
+        firstname: 'string',
+        lastname: 'string',
+        phone_number: 'string',
+      },
+    };
+
+    this.depotService.make_depot(data).subscribe({
+      next: (res) => {
+        console.log('Dépôt réussi:', res);
+        
+      
+        this.ToastService.show('Dépôt effectué avec succès !', 'success');
+      
+
+        this.operationData = res?.data
+        this.operationData.type = 'Dépot'
+        this.step = 0;
+        this.loadData();
+        this.cdr.detectChanges();
+        // Afficher le modal de succès
+      },
+      error: (err) => {
+        console.error('Erreur lors du dépôt:', err?.message);
+        this.isModalLoading = false
+        this.showAuthModal = true
+        this.ToastService.show('Une erreur c\'est produite ' + err?.message, "error" )
+        // Vous pouvez afficher un message d'erreur ici
+      },
+    });
+  }
+
+
+
+
+
+  onAction(event: { action: string; item: any }): void {
+    console.log('Action:', event.action, 'Item:', event.item);
+  }
+
+  addNew(): void {
+    this.openDialog('add', null);
+  }
+
+  confirmerDepot(): void {
+    console.log('Dépôt confirmé');
+    this.showModal = false;
+  }
+
+
+  
+  search(){
+    this.isLoading = true;
+    this.depotService.get_operations_by_agent({
+      service_id: this.myService?.id || 2,
+      item_id: this.user?.agent?.id,
+      page: 0,
+      size: this.pageSize,
+      start_date: this.start_date,
+      end_date: this.end_date,
+      amount: this.filterAmount > 0 ? this.filterAmount : null,
+      reference: this.reference ? this.reference : null,
+    }).subscribe({
+      next: (res) => {
+        console.log('Search results:', res);
+        this.data = res?.data?.items || [];
+        this.pagination.total = res?.data?.meta?.totalItems || this.data.length;
+        this.isLoading = false;
+        this.isModalLoading = false;
+        this.isError = false;
+        this.errorMessage = '';
+        this.cdr.detectChanges();
+      },
+        error: (err) => {
+        console.error('Error during search:', err.message);
+        this.ToastService.show(err.message || "Erreur lors du chargement des opérations. Veuillez réessayer.", 'error');
+
+        this.isLoading = false;
+        this.isError = true;
+        this.errorMessage = "Erreur lors du chargement des opérations. Veuillez réessayer.";
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+
+
+  activate_or_disable_type_voucher(data: any) {
+    this.dialog.closeAll()
+    this.cdr.detectChanges();
+    this.isModalLoading = true;
+    this.showConfirm = false;
+    this.isModalError = false;
+    this.isError = false;
+    this.cdr.detectChanges();
+    
+    let myData = {
+      id: this.selectedTypeVoucher.id,
+      activate: data.activate ? false : true,
+    } 
+      this.typeVoucherService.activate_or_disable_type_voucher(myData).subscribe({
+      next: (response) => {
+        console.log('type de voucher activé ou désactivé avec succès:', response);
+        this.ToastService.show(`Type de voucher ${myData.activate ? 'activé' : 'désactivé'} avec succès`, "success" )
+        this.isModalLoading = false;
+        this.isModalError = false;
+        this.isError = false;
+        this.loadData();
+        this.cdr.detectChanges();
+        this.dialog.closeAll();
+      },
+      error: (error) => {
+          console.error('Erreur lors de l\'activation ou de la désactivation de l\'type de voucher:', error);
+        this.isModalLoading = false;
+        this.isModalError = true;
+        this.isError = true;
+        this.ToastService.show('Une erreur c\'est produite ' + error?.message, "error" )
+        this.cdr.detectChanges();
+      }
+    });
+  }
+  async handleDelete() {
+    // Votre logique de suppression
+
+
+   await this.activate_or_disable_type_voucher(this.selectedTypeVoucher)
+
+  
+  }
+  
+  handleCancel() {
+    this.showConfirm = false;
+  }
+
+  onActionAdmin(e:any){
+    console.log('Action:', e);
+    this.selectedTypeVoucher = e.item;
+    if(e.action === 'view') {
+      /* voir */
+    }
+    if(e.action === 'edit') {
+      console.log('Données de l\'agent pour édition:', e.item);
+      this.selectedTypeVoucher = e.item;
+      this.step = 3;
+      this.formStep = 1;
+      this.openDialog('edit', e.item);
+    }
+    if(e.action === 'delete') {
+      this.activate_or_disable_type_voucher(e.item.id);
+    }
+  }
+}

@@ -1,0 +1,39 @@
+@plugin "@iconify/tailwind4";
+
+/* Animation pour l'apparition des éléments */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animation pour les cartes de transaction */
+.history-item {
+  animation: fadeInUp 0.4s ease-out forwards;
+  opacity: 0;
+}
+
+/* Amélioration des transitions */
+.history-item:hover {
+  transform: translateY(-2px);
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .history-item > div {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 1rem;
+  }
+  
+  .history-item > div > div:last-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

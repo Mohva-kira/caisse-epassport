@@ -1,0 +1,53 @@
+<div class="w-full px-6"> 
+
+    <div class="w-full flex items-center justify-end p-4">
+      
+      <button
+      *ngIf="!isLoading"
+      mat-icon-button
+      (click)="addNew()"
+      class="p-3 px-6 bg-primary hover:bg-primary-light text-black rounded-2xl font-medium text-sm transition-all duration-200 ease-in-out shadow-md hover:shadow-lg transform hover:scale-[1.02] active:scale-[0.98] flex items-center gap-2"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      Nouveau
+    </button>
+    </div>
+    <app-modal-skeleton [isVisible]="isModalLoading" [showProgress]="true"> </app-modal-skeleton>
+    <app-error [isError]="isModalError" [message]="errorMessage"> </app-error>
+
+    <app-confirm 
+    [text]="'Voulez-vous vraiment supprimer cet élément ?'"
+    (onYes)="handleDelete()"
+    (onNo)="handleCancel()"
+    [isVisible]="showConfirm">
+  </app-confirm>
+
+    @if(isLoading){
+      <div class="w-full px-6"> 
+      <app-skeleton 
+      *ngIf="isLoading"
+      [rows]="pageSize"
+      [columns]="columns.length"
+      [hasActions]="actions.length > 0"
+      [actionsCount]="actions.length">
+    </app-skeleton>
+  </div>
+    }
+    @else {
+      <div class="w-full px-6"> 
+        <app-admin-table
+        [columns]="columns"
+        [data]="data"
+        [filters]="filters"
+        [pagination]="pagination"
+        [actions]="actions"
+        (action)="onAction($event)"
+        (pageChange)="pagination.page = $event.page">
+      </app-admin-table>
+    </div>
+    }
+   
+  </div>
+

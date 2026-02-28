@@ -1,0 +1,408 @@
+<div class="flex flex-col max-h-[calc(98vh-20px)]  overflow-y-auto gap-4">
+  <div class="flex cursor-pointer items-center justify-end p-0.5 border-b px-2 border-gray-200">
+    <ng-icon name="heroXMark" class="text-2xl text-gray-500 hover:text-gray-700 transition-colors" (click)="close()"></ng-icon>
+  </div>
+  
+  <!-- Barre de progression -->
+  <div *ngIf="tabs.length > 0" class="px-4">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-xs font-medium text-gray-600">
+        Étape {{ tabStep + 1 }} sur {{ tabs.length }}
+      </span>
+      <span class="text-xs font-medium text-gray-600">
+        {{ Math.round(((tabStep + 1) / tabs.length) * 100) }}%
+      </span>
+    </div>
+    <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+      <div
+        class="bg-primary h-2 rounded-full transition-all duration-300 ease-in-out"
+        [style.width.%]="((tabStep + 1) / tabs.length) * 100"
+      ></div>
+    </div>
+  </div>
+
+  <!-- Tabs avec indicateurs visuels -->
+  <div class="flex items-center justify-between p-4 bg-white rounded-2xl shadow-2xl">
+    <div *ngIf="tabs.length > 0" class="flex items-center gap-2 w-full">
+      <div
+        *ngFor="let tab of tabs; let i = index"
+        [ngClass]="{
+          'bg-primary text-black border-2 border-primary': tabStep === tab.step,
+          'bg-green-50 text-green-700 border-2 border-green-300': isStepCompleted(tab.step) && tabStep !== tab.step,
+          'bg-gray-100 text-gray-500 border-2 border-gray-200': !isStepCompleted(tab.step) && tabStep !== tab.step
+        }"
+        class="cursor-pointer rounded-2xl p-3 flex items-center justify-center w-full transition-all duration-300 ease-in-out hover:shadow-md"
+        [class.opacity-50]="!canNavigateToStep(tab.step) && tabStep !== tab.step"
+        [class.cursor-not-allowed]="!canNavigateToStep(tab.step) && tabStep !== tab.step"
+        (click)="canNavigateToStep(tab.step) ? navigateToStep(tab.step) : null"
+      >
+        <!-- Icône avec indicateur de complétion -->
+        <div class="relative flex items-center justify-center">
+          <ng-icon
+            [name]="tab.icon"
+            class="text-2xl transition-all duration-300"
+            [ngClass]="{
+              'text-black': tabStep === tab.step,
+              'text-green-600': isStepCompleted(tab.step) && tabStep !== tab.step,
+              'text-gray-400': !isStepCompleted(tab.step) && tabStep !== tab.step
+            }"
+          ></ng-icon>
+          <!-- Checkmark pour les étapes complétées -->
+          <svg
+            *ngIf="isStepCompleted(tab.step) && tabStep !== tab.step"
+            class="absolute -top-1 -right-1 w-4 h-4 text-green-600 bg-white rounded-full"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <span
+          class="text-sm ml-2 transition-all duration-300"
+          [ngClass]="{
+            'text-black font-bold': tabStep === tab.step,
+            'text-green-700 font-semibold': isStepCompleted(tab.step) && tabStep !== tab.step,
+            'text-gray-500': !isStepCompleted(tab.step) && tabStep !== tab.step
+          }"
+        >{{ tab.label }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="tabStep === 0">
+    <app-all-fields-form-dialog
+      [step]="step"
+      [formStep]="formStep"
+      [formTabs]="formTabs"
+      [fields]="dialogData?.fields"
+      [formData]="data"
+      (next)="next.emit()"
+    ></app-all-fields-form-dialog>
+  </div>
+  <div *ngIf="tabStep === 1">
+    <app-recapitulatif-modal
+      [isOpen]="true"
+      [user]="{
+      avatar: 'https://randomuser.me/api/portraits/women/68.jpg',
+      typeOperation: dialogData?.distributeurs?.typeOperation || dialogData?.typeOperation || 'Dépôt',
+      name: this.clientAccount?.client?.fullname,
+      id: this.clientAccount?.alias,
+      account: this.clientAccount?.account_number?.slice(-4),
+      
+      date: ` ${this.currentDate | date: 'dd MMMM yyyy, HH:mm'}`,
+      montantDepot: +this.amount,
+      montantTotal: (dialogData?.distributeurs?.typeOperation || dialogData?.typeOperation) === 'Paiement E-passport' ? (+this.amount + +this.amount * 0.02) : (+this.amount + +this.amount * 0.002),
+      frais: (dialogData?.distributeurs?.typeOperation || dialogData?.typeOperation) === 'Paiement E-passport' ? (+this.amount * 0.02) : (+this.amount * 0.002),
+      demandeur: dialogData?.distributeurs?.demandeur || dialogData?.demandeur,
+      beneficiaires: dialogData?.distributeurs?.beneficiaires || dialogData?.beneficiaires
+    }"
+      (close)="close()"
+      (confirm)="nextStep()"
+    >
+    </app-recapitulatif-modal>
+  </div>
+  <div *ngIf="tabStep === 2">
+    @if(!isLoading){
+    <app-auth-modal
+      [isOpen]="true"
+      [errorMessage]="authErrorMessage"
+      (close)="close()"
+      (confirm)="validerCode($event)"
+      (forgotPassword)="onForgotPassword()"
+    >
+    </app-auth-modal>
+    } @if(isLoading){
+
+    <!-- Modal Overlay -->
+    <div *ngIf="isLoading" class="w-full h-full flex items-center justify-center z-50 p-4">
+      <!-- Modal Content -->
+      <div
+        class="bg-white rounded-lg p-6 max-w-md w-full mx-auto shadow-xl transform transition-all duration-300 ease-out"
+      >
+        <!-- Header Skeleton -->
+        <div class="flex items-center mb-6">
+          <div class="animate-pulse">
+            <div class="w-10 h-10 bg-slate-300 rounded-full"></div>
+          </div>
+          <div class="ml-3 flex-1">
+            <div class="animate-pulse">
+              <div class="h-5 bg-slate-300 rounded w-32 mb-2"></div>
+              <div class="h-3 bg-slate-200 rounded w-48"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Content Skeleton -->
+        <div class="mb-6 space-y-3">
+          <div class="animate-pulse">
+            <div class="h-4 bg-slate-300 rounded w-full"></div>
+          </div>
+          <div class="animate-pulse">
+            <div class="h-4 bg-slate-200 rounded w-4/5"></div>
+          </div>
+          <div class="animate-pulse">
+            <div class="h-4 bg-slate-300 rounded w-3/4"></div>
+          </div>
+        </div>
+
+        <!-- Details Section Skeleton -->
+        <div class="bg-slate-50 rounded-lg p-4 mb-6">
+          <div class="space-y-3">
+            <div class="flex justify-between items-center">
+              <div class="animate-pulse">
+                <div class="h-3 bg-slate-300 rounded w-20"></div>
+              </div>
+              <div class="animate-pulse">
+                <div class="h-3 bg-slate-200 rounded w-24"></div>
+              </div>
+            </div>
+            <div class="flex justify-between items-center">
+              <div class="animate-pulse">
+                <div class="h-3 bg-slate-300 rounded w-16"></div>
+              </div>
+              <div class="animate-pulse">
+                <div class="h-3 bg-slate-200 rounded w-28"></div>
+              </div>
+            </div>
+            <div class="flex justify-between items-center">
+              <div class="animate-pulse">
+                <div class="h-3 bg-slate-300 rounded w-18"></div>
+              </div>
+              <div class="animate-pulse">
+                <div class="h-3 bg-slate-200 rounded w-20"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading Animation Center -->
+        <div class="flex justify-center items-center mb-6">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-600"></div>
+          <span class="ml-3 text-slate-600 text-sm font-medium animate-pulse">Chargement...</span>
+        </div>
+
+        <!-- Action Buttons Skeleton -->
+        <div class="flex gap-3">
+          <div class="flex-1 animate-pulse">
+            <div class="h-10 bg-slate-300 rounded-md"></div>
+          </div>
+          <div class="flex-1 animate-pulse">
+            <div class="h-10 bg-slate-200 rounded-md"></div>
+          </div>
+        </div>
+
+        <!-- Optional Progress Bar -->
+        <div *ngIf="isLoading" class="mt-4">
+          <div class="w-full bg-slate-200 rounded-full h-2">
+            <div
+              class="bg-slate-600 h-2 rounded-full animate-pulse"
+              [style.width.%]="isLoading"
+            ></div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2 text-center animate-pulse">
+            Traitement en cours...
+          </p>
+        </div>
+      </div>
+    </div>
+
+    }
+  </div>
+
+  <div *ngIf="tabStep === 3">
+    <!-- Formulaire de référence de paiement pour epassport -->
+    <div *ngIf="isWaitingForPaymentReference" class="w-full h-full justify-center z-50">
+      <div class="bg-white rounded-2xl shadow-lg w-full h-full p-6 relative animate-fadeIn">
+        <!-- Titre -->
+        <h2 class="text-lg font-semibold mb-2">Confirmer et Imprimer</h2>
+        <hr class="mb-4"/>
+
+        <!-- Sous-titre -->
+        <h3 class="text-base font-semibold text-black mb-2">Référence de paiement</h3>
+        <p class="text-sm text-gray-500 mb-6">
+          Veuillez saisir la référence du paiement pour confirmer et imprimer le voucher.
+        </p>
+
+        <!-- Champ de saisie -->
+        <div class="mb-4">
+          <label for="paymentReference" class="block text-sm font-medium text-gray-700 mb-2">
+            Référence de paiement *
+          </label>
+          <input
+            id="paymentReference"
+            type="text"
+            [(ngModel)]="paymentReference"
+            (keydown.enter)="confirmPaymentWithReference()"
+            placeholder="Entrez la référence de paiement"
+            class="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            [ngClass]="{
+              'border-red-500': paymentReferenceError,
+              'border-gray-300': !paymentReferenceError
+            }"
+            [disabled]="isConfirmingPayment"
+          />
+        </div>
+
+        <!-- Message d'erreur -->
+        <div *ngIf="paymentReferenceError" class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+          <p class="text-sm text-red-600 text-center">{{ paymentReferenceError }}</p>
+        </div>
+
+        <!-- Indicateur de chargement -->
+        <div *ngIf="isConfirmingPayment" class="mb-4 flex items-center justify-center">
+          <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500"></div>
+          <span class="ml-3 text-sm text-gray-600">Confirmation en cours...</span>
+        </div>
+
+        <!-- Boutons -->
+        <div class="flex gap-4">
+          <button 
+            (click)="close()" 
+            class="flex-1 py-3 rounded-lg bg-gray-200 text-gray-700 font-medium hover:bg-gray-300 transition-colors"
+            [disabled]="isConfirmingPayment"
+          >
+            Annuler
+          </button>
+          <button 
+            (click)="confirmPaymentWithReference()" 
+            class="flex-1 py-3 rounded-lg bg-orange-500 text-white font-medium hover:bg-orange-600 transition-colors"
+            [disabled]="isConfirmingPayment"
+          >
+            Confirmer et Imprimer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reçu final après confirmation -->
+    <div *ngIf="!isWaitingForPaymentReference" id="receipt" class="w-full h-full justify-center z-50">
+      <div class="bg-white rounded-2xl shadow-lg w-full h-full p-6 relative animate-fadeIn">
+        <!-- Icône succès -->
+        <div class="flex justify-center mb-4">
+          <div class="w-20 h-20 flex items-center justify-center rounded-full bg-green-100">
+            <svg
+              class="w-10 h-10 text-green-500"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Titre -->
+        <h2 class="text-center text-xl font-semibold text-gray-800 mb-4">
+          {{ operationData?.type }} effectué
+        </h2>
+
+        <!-- Infos transaction -->
+        <div class="text-sm text-gray-600 space-y-2">
+          <div class="flex justify-between border-b border-gray-200 pb-2">
+            <span>Type d’opération :</span>
+            <span class="font-semibold">{{ operationData?.type || 'Dépôt' }}</span>
+          </div>
+          <div *ngIf="operationData?.code" class="flex justify-between border-b border-gray-200">
+            <span>Code voucher :</span>
+            <span class="font-semibold">{{ operationData?.code }}</span>
+          </div>
+          <div *ngIf="operationData?.payment_reference" class="flex justify-between border-b border-gray-200">
+            <span>Référence de paiement :</span>
+            <span class="font-semibold">{{ operationData?.payment_reference }}</span>
+          </div>
+          <div *ngIf="data?.reference" class="flex justify-between border-b border-gray-200">
+            <span>Référence :</span>
+            <span class="font-semibold">{{ operationData?.reference }}</span>
+          </div>
+          <div class="flex justify-between border-b border-gray-200">
+            <span>Date et heure :</span>
+            <span class="font-semibold">{{ format(operationData?.createdAt) }}</span>
+          </div>
+          <div class="flex justify-between border-b border-gray-200">
+            <span>Marchand :</span>
+            <span class="font-semibold">{{ operationData?.debit_account?.alias || operationData?.agent?.firstname + ' ' + operationData?.agent?.lastname }}</span>
+          </div>
+          <div class="flex justify-between border-b border-gray-200">
+            <span>Client :</span>
+            <span class="font-semibold">{{ operationData?.credit_account?.alias || operationData?.beneficiary_firstname + ' ' + operationData?.beneficiary_lastname }}</span>
+          </div>
+          <div class="flex justify-between border-b border-gray-200">
+            <span>Montant :</span>
+            <span class="font-semibold">{{ operationData?.amount }} FCFA</span>
+          </div>
+          <div *ngIf="data?.fees" class="flex justify-between border-b border-gray-200">
+            <span>Frais :</span>
+            <span class="font-semibold">{{ operationData?.fees }} FCFA</span>
+          </div>
+        </div>
+
+        <!-- Bouton reçu -->
+        <div class="flex justify-center mt-6 gap-2">
+          <button
+            (click)="downloadReceipt('email')"
+            class="flex items-center gap-2 px-5 py-2 bg-primary text-black rounded-lg hover:bg-indigo-800 transition"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8.5l9 6 9-6" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M21 8.5v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7"
+              />
+            </svg>
+          </button>
+          <button
+            (click)="downloadReceipt('')"
+            class="flex items-center gap-2 px-5 py-2 bg-primary text-black rounded-lg hover:bg-indigo-800 transition"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M12 16v-8m0 8l-3-3m3 3l3-3m-6 8h12"
+              />
+            </svg>
+            Télécharger le reçu
+          </button>
+
+          <button
+            (click)="downloadReceipt('whatsapp')"
+            class="flex items-center gap-2 px-5 py-2 bg-primary text-black rounded-lg hover:bg-indigo-800 transition"
+          >
+            <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
+              <path
+                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal overlay pour code secret oublié -->
+<div *ngIf="showForgotPasswordModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+  <div class="relative w-full max-w-md">
+    <app-forgot-password-modal
+      [isOpen]="showForgotPasswordModal"
+      (close)="showForgotPasswordModal = false"
+      (submit)="onPasswordResetRequest($event)"
+    >
+    </app-forgot-password-modal>
+  </div>
+</div>

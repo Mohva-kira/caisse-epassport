@@ -1,0 +1,68 @@
+<div class="bg-white rounded-2xl p-4 shadow-2xl max-w-5xl w-full max-h-[92vh] overflow-hidden border border-gray-100 ">
+    <div class="w-full flex justify-end mb-4">
+        <button
+        mat-dialog-close
+        class="w-10 h-10 flex items-center cursor-pointer justify-center  rounded-full transition-all duration-200 hover:scale-105 focus:w-14 focus:h-14 focus:ring-4 focus:ring-red-500"
+        aria-label="Fermer"
+        type="button"
+        (click)="data.onClose()"
+      >
+        <ng-icon
+          name="heroXMark"
+          class="text-2xl hover:!font-extrabold rounded-full"
+        ></ng-icon>
+      </button>
+    </div>
+
+
+
+
+
+        <div  class="w-full h-full flex flex-col">
+            <div class="w-full flex items-center mb-4">
+                <button (click)="showCartes = false" class="p-2 bg-gray-200 rounded-full mr-4 hover:bg-gray-300 transition-all duration-200">
+                    <ng-icon name="heroArrowLeft" class="text-xl text-gray-700"></ng-icon>
+                </button>
+                <h2 class="text-2xl font-bold text-gray-800">Rechargement de cartes</h2>
+            </div>
+    
+            <ul class="w-full h-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 overflow-y-auto">
+    
+              <!-- Skeleton loading -->
+
+              <div class="flex space-x-2 w-full"  *ngIf="isLoading; else realData" #realData>
+              <li 
+                  class="w-44 flex p-4 h-24 rounded-2xl" 
+                  *ngFor="let _ of [0,1,2,3]"
+                  >
+                  
+                  <div class="w-full h-full bg-gray-200 rounded-2xl animate-pulse relative overflow-hidden">
+                      <!-- Animation shimmer -->
+                      <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/60 to-transparent animate-pulse"></div>
+                      <!-- Contenu skeleton -->
+                      <div class="flex items-center justify-center h-full">
+                          <div class="w-3/4 h-6 bg-gray-300 rounded animate-pulse"></div>
+                      </div>
+                  </div>
+              </li>
+            </div>
+              <!-- Template pour les données réelles -->
+              <ng-template #realData>
+                  <li *ngFor="let carte of carteList" 
+                      class="w-full flex p-4 h-24 rounded-2xl bg-slate-200">
+                      
+                      <h2 class="font-bold text-lg flex items-center justify-center w-full rounded-2xl transition-all duration-200 text-gray-700 cursor-pointer hover:bg-primary hover:text-white"
+                          (click)="selectCarte(carte)">
+                          {{ carte.name }}
+                      </h2>
+                  </li>
+              </ng-template>
+          </ul>
+    
+        </div>
+  
+
+
+ 
+
+</div>

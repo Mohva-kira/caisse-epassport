@@ -1,0 +1,73 @@
+/* Import correct de Tailwind - SUPPRIMEZ la ligne @import "tailwindcss" */
+@import "tailwindcss";
+@plugin "@iconify/tailwind4";
+
+/* OU utilisez la directive @reference si vous gardez l'import global */
+
+
+/* Variables CSS personnalisées */
+:root {
+  --color-bg-light: #f1f3fa;
+  --color-surface: #ffffff;
+  --color-border: #d0cdd8;
+  --color-muted: #e7e5eb;
+  --color-text-primary: #12033a;
+  
+  --color-primary-50: #f5f6fc;
+  --color-primary-100: #f1f3fa;
+  --color-primary-200: #e4e7f3;
+  --color-primary-300: #c9cee6;
+  --color-primary-400: #9fa5cc;
+  --color-primary-500: #6a74a7;
+  --color-primary-600: #423e79;
+  --color-primary-700: #03a8dd;
+  --color-primary-800: #004daf;
+  --color-primary-900: #12033a;
+  --color-primary-950: #2168c2;
+  
+  --color-primary: #F8B43E;
+  --color-primary-hover: var(--color-primary-950);
+  --color-primary-soft: var(--color-primary-100);
+  
+  --color-link: #a1a7b7;
+  --color-link-hover: #374151;
+  --color-focus-ring: #12033a;
+}
+
+/* Classes utilitaires pour scrollbar */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Classe bg-primary personnalisée */
+.bg-primary {
+  background-color: var(--color-primary);
+}
+
+.bg-primary-light {
+  background-color: var(--color-primary-800);
+}
+.bg-primary-hover:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.bg-primary-soft {
+  background-color: var(--color-primary-soft);
+}
+
+.text-primary {
+  color: var(--color-primary);
+}
+
+.border-primary {
+  border-color: var(--color-primary);
+}
+
+.hover\:bg-primary:hover {
+  background-color: var(--color-primary);
+}

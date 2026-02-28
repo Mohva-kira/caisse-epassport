@@ -1,0 +1,107 @@
+<div class="shadow-lg rounded-lg p-2 w-full min-h-screen flex flex-col justify-between ">
+  <div class="rounded-lg p-2 w-full flex flex-col justify-between">
+    <!-- Logo -->
+    <div class="flex  px-8 items-center justify-center mb-20">
+      <img class="w-full mx-4 object-contain" src="assets/logo_ab_bms.png" alt="Logo" />
+    </div>
+
+    <!-- Menu principal -->
+    <ul class="flex flex-col gap-2 overflow-y-auto scrollbar-hide h-full max-h-[calc(100vh-200px)]">
+      <li *ngFor="let item of menu; trackBy: trackById">
+        <!-- Bouton pour les éléments principaux -->
+        <button
+          type="button"
+          class="w-full flex items-center justify-between px-2 py-1.5 rounded-md text-sm font-medium transition"
+          [ngClass]="{
+            'text-black bg-primary/20': isActive(item.route) || hasActiveChild(item),
+            'text-black/60 hover:text-black hover:bg-primary/10': !isActive(item.route) && !hasActiveChild(item)
+          }"
+          (click)="toggleItem(item.id)"
+          [routerLink]="item.route || '#'"
+        >
+          <div class="flex items-center gap-2" [ngClass]="{
+            'text-black font-bold  ': isActive(item.route) || hasActiveChild(item),
+           
+          }">
+            <!-- Icône de l'élément principal -->
+            <ng-icon [name]="getMenuIcons(item.id)" class="w-5 h-5"></ng-icon>
+            <span [ngClass]="{
+              'text-black ': isActive(item.route) || hasActiveChild(item),
+              'text-black/60': !isActive(item.route) && !hasActiveChild(item)
+            }">{{ item.label }}</span>
+          </div>
+          <span *ngIf="item.children" class="transition-transform">
+            <ng-icon [name]="getMenuToggleIcon(item.id)" class="w-4 h-4"></ng-icon>
+          </span>
+        </button>
+
+        <!-- Sous-menu -->
+        <ul *ngIf="item.children && isOpen(item.id)" class="mt-1 ml-6 space-y-1 border-l border-white/10 pl-3">
+          <li *ngFor="let child of item.children; trackBy: trackById">
+            <!-- Lien pour les enfants -->
+            <button
+              type="button"
+              class="w-full flex items-center justify-between px-2 py-1.5 rounded-md text-sm font-medium transition"
+              [ngClass]="{
+                'text-black bg-white/20': isActive(child.route) || hasActiveChild(child),
+                'text-black/60 hover:text-black hover:bg-white/10': !isActive(child.route) && !hasActiveChild(child)
+              }"
+              (click)="toggleItem(child.id)"
+              [routerLink]="child.route || '#'"
+            >
+              <div class="flex items-center gap-2"
+              [ngClass]="{
+                'text-black font-bold  ': isActive(child.route) || hasActiveChild(child),
+                'text-black/60': !isActive(child.route) && !hasActiveChild(child)
+              }">
+                <!-- Icône de l'enfant -->
+                <ng-icon [name]="getMenuIcons(child.id)" class="w-4 h-4"></ng-icon>
+                <span [ngClass]="{
+                  'text-black ': isActive(child.route) || hasActiveChild(child),
+                  'text-black/60': !isActive(child.route) && !hasActiveChild(child)
+                }">{{ child.label }}</span>
+              </div>
+              <span *ngIf="child.children" class="transition-transform">
+                <ng-icon [name]="getMenuToggleIcon(child.id)" class="w-4 h-4"></ng-icon>
+              </span>
+            </button>
+
+            <!-- Sous-sous-menu -->
+            <ul *ngIf="child.children && isOpen(child.id)" class="mt-1 ml-6 space-y-1 border-l border-white/10 pl-3">
+              <li *ngFor="let subChild of child.children; trackBy: trackById">
+                <a
+                  class="block px-2 py-1.5 rounded-md text-xs font-medium transition"
+                  [ngClass]="{
+                    'text-black bg-white/20': isActive(subChild.route),
+                    'text-black/60 hover:text-black hover:bg-white/10': !isActive(subChild.route)
+                  }"
+                  [routerLink]="subChild.route || '#'"
+                >
+                  <div class="flex items-center gap-2"
+                  [ngClass]="{
+                    'text-black font-bold  ': isActive(subChild.route) || hasActiveChild(subChild),
+                    'text-black/60': !isActive(subChild.route) && !hasActiveChild(subChild)
+                  }">
+                    <!-- Icône du sous-enfant -->
+                    <ng-icon [name]="getMenuIcons(subChild.id)" class="w-4 h-4"></ng-icon>
+                    <span [ngClass]="{
+                      'text-black ': isActive(subChild.route) || hasActiveChild(subChild),
+                      'text-black/60': !isActive(subChild.route) && !hasActiveChild(subChild)
+                    }">{{ subChild.label }}</span>
+                  </div>
+                </a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Copyright -->
+  <div class="p-4 border-t border-black/40">
+    <p class="text-xs text-center text-gray-600">
+      © {{currentYear}} ML Agency Banking. Tous droits réservés.
+    </p>
+  </div>
+</div>

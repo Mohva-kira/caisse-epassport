@@ -1,0 +1,46 @@
+<div class="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+    <div class="bg-white shadow-md rounded-lg w-full max-w-3xl p-6">
+      <!-- Header -->
+      <div class="flex items-center space-x-4 mb-6">
+        <div class="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center">
+          <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-semibold text-gray-800">Profil Utilisateur</h1>
+          <p class="text-sm text-gray-500">Gérez vos informations personnelles</p>
+        </div>
+      </div>
+  
+      <!-- Informations utilisateur -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div *ngIf="user?.agent">
+          <label class="block text-sm font-medium text-gray-700">Nom complet</label>
+          <div class="mt-1 p-2 bg-gray-100 rounded-md text-gray-800">{{user?.agent?.fullname}}</div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Adresse e-mail</label>
+          <div class="mt-1 p-2 bg-gray-100 rounded-md text-gray-800">{{user?.username}}</div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Numéro de téléphone</label>
+          <div class="mt-1 p-2 bg-gray-100 rounded-md text-gray-800">{{user?.phone_number}}</div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Rôle</label>
+          <div class="mt-1 p-2 bg-gray-100 rounded-md text-gray-800">{{user?.role?.name}}</div>
+        </div>
+      </div>
+  
+      <!-- Bouton de mise à jour -->
+      <div class="flex justify-end">
+        <button (click)="addNew()" class="px-6 cursor-pointer py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary-700 focus:ring-4 focus:ring-primary/30 transition-all">
+          Mettre à jour le mot de passe
+        </button>
+      </div>
+    </div>
+  </div>

@@ -1,0 +1,93 @@
+<div class="flex flex-col items-center justify-center w-full h-full bg-black/80 bg-opacity-50 backdrop-blur-sm gradient-to-b from-black/50 to-transparent text-gray-700">
+
+  <div class="flex w-full h-full min-h-screen ">
+    <div class="w-1/2 relative min-h-screen h-full bg-white hidden md:flex flex-col justify-around items-center rounded-l-2xl shadow-lg p-12">
+      <div class="w-full h-full flex flex-col items-start ">
+        <img class=" mb-6" src="assets/epassport.png" alt="Logo" />
+        <h2 class="text-xl font-semibold text-center text-primary mb-4">Guichet</h2>
+        <p class="text-center text-slate-800">Connectez-vous pour faire vos opérations de marché en toute simplicité et efficacité.</p>
+  
+      </div>
+     
+      <div class="flex w-full absolute bottom-2 ">
+        <img class="w-2/3 mx-auto" src="assets/passport_ex.png" alt="Logo" />
+      </div>
+
+    </div>
+    <form  [formGroup]="myForm" (ngSubmit)="sendLogin($event)" class="flex flex-col  rounded-2xl w-1/2 h-full items-center justify-center    p-4" >
+      <div class="px-2 mb-14">
+        <img class=" mx-auto mb-4" src="assets/epassport_white.png" alt="Logo" />
+        <h1 class="text-2xl text-white font-semibold text-center mt-4">Bienvenue</h1>
+        <p class="w-full flex text-white justify-center items-center">Content de te revoir</p>
+        <p class="w-full flex text-white justify-center items-center">Veuillez-vous connecter à votre compte</p>
+      </div>
+  
+      <div class=" border border-gray-300 rounded-2xl text-black p-6 max-w-2xl w-full  shadow-md">
+          <label class="font-semibold text-xs" for="usernameField">Identifiant</label>
+          <input
+            class="flex items-center h-12 px-4 w-full  bg-white mt-2 rounded-2xl focus:outline-none focus:ring-2"
+            type="text"
+            formControlName="username"
+            [formControl]="username"
+          />
+          @if (myForm.get('username')!.hasError('required')) {
+            <p class="text-red-500 text-xs mt-1">
+              Login est obligatoire
+            </p>
+            }
+          <label class="font-semibold text-xs mt-3" for="passwordField">Mot de passe</label>
+          <input
+            class="flex items-center h-12 px-4 w-full  bg-white mt-2 rounded-2xl focus:outline-none focus:ring-2"
+            type="password"
+            formControlName="password"
+            [formControl]="password"
+          />
+          
+          @if (myForm.get('password')!.hasError('required')) {
+            <p class="text-red-500 text-xs mt-1">
+              Mot de passe
+            </p>
+            }
+          <div class="flex mt-6 text-xs">
+            <div class="flex justify-center items-center w-2/3">
+              <div class="w-full flex items-center justify-start space-x-4">
+                <!-- <label for="rememberMe" class="flex items-center text-white font-medium cursor-pointer hover:text-gray-200">
+                  <input
+                    class="mr-2 h-4 w-4 rounded border-gray-300 text-primary focus:ring-2 focus:ring-primary cursor-pointer"
+                    type="checkbox"
+                    id="rememberMe"
+                    [(ngModel)]="rememberMe"
+                    [ngModelOptions]="{standalone: true}"
+                  />
+                  Se souvenir de moi
+                </label> -->
+              </div>
+            </div>
+      
+            <span class="text-primary text-md cursor-pointer font-bold hover:text-primary hover:underline transition-all" (click)="openForgotPassword()">Mot de passe oublié</span>
+          </div>
+      </div>
+     
+  
+      <button
+      (click)="sendLogin($event)"
+      [disabled]="myForm.invalid || loading || isBlocked"
+        [ngClass]="{
+          'bg-primary hover:bg-blue-700': !isBlocked,
+          'bg-red-500 hover:bg-red-600 cursor-not-allowed': isBlocked
+        }"
+        class="flex items-center justify-center h-12 px-6 max-w-2xl w-full rounded-2xl font-semibold text-sm text-black mt-8"
+      >
+        <span *ngIf="!isBlocked">
+          {{ loading ? 'Chargement...' : 'Se connecter' }}
+        </span>
+        <span *ngIf="isBlocked" class="flex items-center gap-2">
+          <span>Compte bloqué - Réessayez dans</span>
+          <span class="font-bold text-lg">{{ formatTime(blockTimeRemaining) }}</span>
+        </span>
+      </button>
+    </form>
+  </div>
+ 
+
+</div>

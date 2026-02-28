@@ -1,0 +1,106 @@
+<div *ngIf="isOpen" class="w-full h-full flex items-center justify-center  z-50">
+    <div class="bg-white rounded-2xl shadow-lg w-full p-6 relative">
+      
+      <!-- Bouton fermeture -->
+      <button 
+        (click)="onClose()" 
+        class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+        ✕
+      </button>
+  
+      <!-- Titre -->
+      <h2 class="text-lg font-semibold mb-4">Récapitulatif</h2>
+  
+      <!-- Profil utilisateur -->
+      <div  *ngIf="user?.name" class="flex items-center border-b border-gray-200 pb-4 space-x-3 mb-4">
+       <ng-icon name="heroUser" class="font-bold text-5xl"></ng-icon>
+        <div >
+          <p class="font-medium">{{ user?.name }}</p>
+          <p class="text-xs text-gray-500">{{ user?.id }}</p>
+          <p class="text-xs text-gray-500">N° de compte : **** **** **** {{ user?.account }}</p>
+        </div>
+      </div>
+  
+      <!-- Détails -->
+      <div class="space-y-2 border-b border-gray-200 text-sm text-gray-700">
+        <div class="flex justify-between border-b border-gray-200">
+          <span class="text-gray-500">Type d’opération</span>
+          <span class="font-medium">{{user?.typeOperation}}</span>
+        </div>
+        <!-- <div class="flex justify-between">
+          <span class="text-gray-500">Référence</span>
+          <span>{{ user?.reference }}</span>
+        </div> -->
+        <div class="flex border-b border-gray-200 justify-between">
+          <span class="text-gray-500">Date et heure</span>
+          <span>{{ user?.date }}</span>
+        </div>
+        <div class="flex border-b border-gray-200 justify-between">
+          <span class="text-gray-500">Montant du dépôt</span>
+          <span class="font-medium">{{ user?.montantDepot?.toLocaleString('fr') }} FCFA</span>
+        </div>
+        <div class="flex border-b border-gray-200 justify-between">
+          <span class="text-gray-500">Frais</span>
+          <span>{{ user?.frais }} FCFA</span>
+        </div>
+        <div class="flex border-b border-gray-200 justify-between">
+          <span class="text-gray-500">Montant total</span>
+          <span class="font-medium">{{ user?.montantTotal?.toLocaleString('fr') }} FCFA</span>
+        </div>
+        
+      </div>
+
+      <!-- Informations du demandeur -->
+      <div class="mt-4 border-b border-gray-200 pb-4">
+        <h3 class="text-md font-semibold text-gray-800 mb-3">Informations du demandeur</h3>
+        <div class="space-y-2 text-sm text-gray-700">
+          <div class="flex justify-between border-b border-gray-200 pb-1">
+            <span class="text-gray-500">Nom</span>
+            <span class="font-medium">{{ user?.demandeur?.requerent_firstname || '-' }}</span>
+          </div>
+          <div class="flex justify-between border-b border-gray-200 pb-1">
+            <span class="text-gray-500">Prénom</span>
+            <span class="font-medium">{{ user?.demandeur?.requerent_firstname || '-' }}</span>
+          </div>
+          <div class="flex justify-between border-b border-gray-200 pb-1">
+            <span class="text-gray-500">Téléphone</span>
+            <span class="font-medium">{{ user?.demandeur?.requerent_phone || '-' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Informations du bénéficiaire -->
+      <div class="mt-4 border-b border-gray-200 pb-4">
+        <h3 class="text-md font-semibold text-gray-800 mb-3">Informations du bénéficiaire</h3>
+        <div class="space-y-2 text-sm text-gray-700">
+          <div class="flex justify-between border-b border-gray-200 pb-1">
+            <span class="text-gray-500">Nom</span>
+            <span class="font-medium">{{ user?.beneficiaires?.beneficiary_lastname || '-' }}</span>
+          </div>
+          <div class="flex justify-between border-b border-gray-200 pb-1">
+            <span class="text-gray-500">Prénom</span>
+            <span class="font-medium">{{ user?.beneficiaires?.beneficiary_firstname || '-' }}</span>
+          </div>
+          <div class="flex justify-between border-b border-gray-200 pb-1">
+            <span class="text-gray-500">Téléphone</span>
+            <span class="font-medium">{{ user?.beneficiaires?.beneficiary_phone || '-' }}</span>
+          </div>
+        </div>
+      </div>
+  
+      <!-- Boutons -->
+      <div class="flex justify-end space-x-3 mt-6">
+        <button 
+          (click)="onClose()" 
+          class="px-4 py-2 rounded-lg border border-gray-400 text-gray-700 hover:bg-gray-100">
+          Annuler
+        </button>
+        <button 
+          (click)="onConfirm()" 
+          class="px-4 py-2 rounded-lg bg-primary text-black hover:bg-primary-light">
+          Confirmer
+        </button>
+      </div>
+  
+    </div>
+  </div>

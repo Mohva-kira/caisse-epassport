@@ -1,0 +1,16 @@
+<div class="p-4 bg-white rounded shadow-md w-full max-w-3xl mx-auto">
+    <h2 class="text-xl font-bold mb-4">Volume vs Niveau de Service</h2>
+  
+    <canvas
+      baseChart
+      [data]="barChartData"
+      [options]="barChartOptions"
+      [type]="barChartType"
+      class="w-full h-64"
+    ></canvas>
+  
+    <div class="mt-6 text-sm text-gray-600">
+      <p>Total Volume : <strong>{{ totalVolume }}</strong></p>
+      <p>Total Services : <strong>{{ totalService }}</strong></p>
+    </div>
+  </div>

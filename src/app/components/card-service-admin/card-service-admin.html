@@ -1,0 +1,57 @@
+<div [ngClass]="data.title?.includes('Revenus') ? 'bg-red-300/30' : data?.title?.includes('Marchands') ? 'bg-yellow-300/30' : data?.title?.includes('Transactions') ? 'bg-green-500/30' : data?.title?.includes('Satisfaction') ? 'bg-purple-500/30' :  'bg-white'"  class="w-64 shadow-lg rounded-lg p-2 py-4 flex flex-col items-center justify-center border border-gray-200">
+  <!-- En-tête avec icône et titre -->
+  <div class="flex items-center justify-start w-full p-2 px-4">
+    <div class="flex items-center h-full rounded-full p-2 gap-2">
+      <div *ngIf="safeIcon" class="rounded-full" [ngClass]="data?.title?.includes('Revenus') ? 'bg-red-300/30' : data?.title?.includes('Marchands') ? 'bg-yellow-300/30' : data?.title?.includes('Transactions') ? 'bg-green-500/30' : data?.title?.includes('Satisfaction') ? 'bg-purple-500/30' :  'bg-white'" [innerHTML]="safeIcon"></div>
+    </div>
+    <span class="text-gray-600 mt-2 text-xs font-bold text-left">{{data.title}}</span>
+  </div>
+
+  <!-- Indicateurs principaux : Montant et nombre d'opérations -->
+  <div class="flex items-center justify-center w-full">
+    <div class="flex flex-col gap-2 justify-start items-start mt-3 ml-4 w-full">
+      <!-- Montant total -->
+      @if(data.amount !== undefined && data.amount !== null) {
+        <span class="text-md text-gray-800 font-bold">
+          {{ formatAmount(data.amount) }} F
+        </span>
+      }
+    </div>
+    <!-- Nombre d'opérations avec icône -->
+    @if(getTotalOperations() > 0) {
+      <div class="flex items-end justify-end w-1/3 p-2 gap-4">
+        <div class="flex items-center justify-center gap-1 rounded-lg">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M12 1.5H6C3.93 1.5 2.25 3.18 2.25 5.25V12.75C2.25 14.82 3.93 16.5 6 16.5H12C14.07 16.5 15.75 14.82 15.75 12.75V5.25C15.75 3.18 14.07 1.5 12 1.5ZM6.645 13.9725C6.5025 14.115 6.315 14.19 6.12 14.19C5.9175 14.19 5.73 14.115 5.5875 13.9725C5.445 13.83 5.3625 13.6425 5.3625 13.44C5.3625 13.245 5.445 13.05 5.5875 12.9075C5.655 12.84 5.7375 12.7875 5.8275 12.75C6.015 12.675 6.2175 12.675 6.405 12.75C6.45 12.765 6.495 12.7875 6.5325 12.8175C6.5775 12.84 6.615 12.8775 6.645 12.9075C6.7875 13.05 6.87 13.245 6.87 13.44C6.87 13.6425 6.7875 13.83 6.645 13.9725ZM5.3625 10.44C5.3625 10.3425 5.385 10.245 5.4225 10.155C5.46 10.0575 5.5125 9.9825 5.5875 9.9075C5.76 9.735 6.0225 9.6525 6.2625 9.705C6.3075 9.7125 6.36 9.7275 6.405 9.75C6.45 9.765 6.495 9.7875 6.5325 9.8175C6.5775 9.84 6.615 9.8775 6.645 9.9075C6.7125 9.9825 6.7725 10.0575 6.81 10.155C6.8475 10.245 6.8625 10.3425 6.8625 10.44C6.8625 10.6425 6.7875 10.83 6.645 10.9725C6.5025 11.115 6.315 11.19 6.12 11.19C6.015 11.19 5.9175 11.1675 5.8275 11.13C5.7375 11.0925 5.655 11.04 5.5875 10.9725C5.445 10.83 5.3625 10.6425 5.3625 10.44ZM9.645 13.9725C9.5775 14.04 9.495 14.0925 9.405 14.13C9.315 14.1675 9.2175 14.19 9.1125 14.19C8.9175 14.19 8.73 14.115 8.5875 13.9725C8.445 13.83 8.3625 13.6425 8.3625 13.44C8.3625 13.3875 8.37 13.3425 8.3775 13.29C8.3925 13.245 8.4075 13.2 8.4225 13.155C8.445 13.11 8.4675 13.065 8.49 13.02C8.52 12.9825 8.55 12.945 8.5875 12.9075C8.655 12.84 8.7375 12.7875 8.8275 12.75C9.105 12.6375 9.435 12.6975 9.645 12.9075C9.7875 13.05 9.8625 13.245 9.8625 13.44C9.8625 13.6425 9.7875 13.83 9.645 13.9725ZM9.645 10.9725C9.5025 11.115 9.315 11.19 9.1125 11.19C8.9175 11.19 8.73 11.115 8.5875 10.9725C8.445 10.83 8.3625 10.6425 8.3625 10.44C8.3625 10.245 8.445 10.05 8.5875 9.9075C8.865 9.63 9.3675 9.63 9.645 9.9075C9.7125 9.9825 9.7725 10.0575 9.81 10.155C9.8475 10.245 9.8625 10.3425 9.8625 10.44C9.8625 10.6425 9.7875 10.83 9.645 10.9725ZM6.75 7.845C5.9775 7.845 5.34 7.215 5.34 6.435V5.685C5.34 4.9125 5.97 4.275 6.75 4.275H11.25C12.0225 4.275 12.66 4.905 12.66 5.685V6.435C12.66 7.2075 12.03 7.845 11.25 7.845H6.75ZM12.645 13.9725C12.5025 14.115 12.315 14.19 12.1125 14.19C12.015 14.19 11.9175 14.1675 11.8275 14.13C11.7375 14.0925 11.655 14.04 11.5875 13.9725C11.445 13.83 11.37 13.6425 11.37 13.44C11.37 13.245 11.445 13.05 11.5875 12.9075C11.79 12.6975 12.1275 12.6375 12.405 12.75C12.495 12.7875 12.5775 12.84 12.645 12.9075C12.7875 13.05 12.8625 13.245 12.8625 13.44C12.8625 13.6425 12.7875 13.83 12.645 13.9725ZM12.81 10.725C12.7725 10.815 12.72 10.8975 12.645 10.9725C12.5025 11.115 12.315 11.19 12.1125 11.19C11.9175 11.19 11.73 11.115 11.5875 10.9725C11.445 10.83 11.3625 10.6425 11.3625 10.44C11.3625 10.245 11.445 10.05 11.5875 9.9075C11.865 9.63 12.3675 9.63 12.645 9.9075C12.7875 10.05 12.87 10.245 12.87 10.44C12.87 10.5375 12.8475 10.635 12.81 10.725Z"
+              fill="#12033A"
+            />
+          </svg>
+          <span class="text-gray-700 text-sm font-semibold">{{ getTotalOperations() }}</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Liste des données détaillées -->
+  @if(data.data && data.data.length > 0) {
+    <div class="flex flex-col w-full gap-2 mt-3 px-2 max-h-32 overflow-y-auto">
+      @for (item of data.data.slice(0, 4); track $index) {
+        <div class="flex items-center px-2 justify-between w-full border-t border-gray-200 pt-2 first:border-t-0">
+          <span class="text-sm w-full font-extrabold text-gray-800 truncate">
+            {{item.service || item.zone_name || item.name || 'N/A'}}
+          </span>
+          <span class="text-sm font-semibold text-gray-800 ml-2 whitespace-nowrap">
+            {{(item.nb_operation || item.value || item.total_amount || 0).toLocaleString('fr')}}
+          </span>
+        </div>
+      }
+    </div>
+  }
+</div>

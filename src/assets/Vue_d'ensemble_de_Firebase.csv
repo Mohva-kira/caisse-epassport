@@ -1,0 +1,305 @@
+# ----------------------------------------
+# Vue d'ensemble de Firebase
+# Compte : mohva
+# Propriété : diabara-tv
+# ----------------------------------------
+# Quelles sont les tendances des utilisateurs actifs ?
+# Date de début : 20251105
+# Date de fin : 20251202
+Nième jour,30 jours,7 jours,1 jour
+0000,0,0,0
+0001,0,0,0
+0002,0,0,0
+0003,0,0,0
+0004,0,0,0
+0005,0,0,0
+0006,0,0,0
+0007,0,0,0
+0008,0,0,0
+0009,0,0,0
+0010,0,0,0
+0011,0,0,0
+0012,0,0,0
+0013,0,0,0
+0014,0,0,0
+0015,0,0,0
+0016,0,0,0
+0017,0,0,0
+0018,0,0,0
+0019,0,0,0
+0020,0,0,0
+0021,0,0,0
+0022,0,0,0
+0023,0,0,0
+0024,0,0,0
+0025,3,3,3
+0026,3,3,0
+0027,781,781,778
+
+#  
+# Date de début : 20251105
+# Date de fin : 20251202
+Nième jour
+
+
+#  
+# Date de début : 20251105
+# Date de fin : 20251202
+Application,Version,État
+
+
+#  
+# Date de début : 20251202
+# Date de fin : 20251202
+Application,Utilisateurs n'ayant pas subi de plantage
+13067951772,1
+
+# Date de début : 20251201
+# Date de fin : 20251201
+Application,Utilisateurs n'ayant pas subi de plantage
+13067951772,1
+
+#  
+# Date de début : 20251105
+# Date de fin : 20251202
+Nième jour,Durée d'engagement moyenne par utilisateur actif
+0000,0
+0001,0
+0002,0
+0003,0
+0004,0
+0005,0
+0006,0
+0007,0
+0008,0
+0009,0
+0010,0
+0011,0
+0012,0
+0013,0
+0014,0
+0015,0
+0016,0
+0017,0
+0018,0
+0019,0
+0020,0
+0021,0
+0022,0
+0023,0
+0024,0
+0025,129.66666666666666
+0026,0
+0027,0.19665809768637532
+
+# Date de début : 20251105
+# Date de fin : 20251202
+Nième jour,Sessions avec engagement par utilisateur actif
+0000,0
+0001,0
+0002,0
+0003,0
+0004,0
+0005,0
+0006,0
+0007,0
+0008,0
+0009,0
+0010,0
+0011,0
+0012,0
+0013,0
+0014,0
+0015,0
+0016,0
+0017,0
+0018,0
+0019,0
+0020,0
+0021,0
+0022,0
+0023,0
+0024,0
+0025,1.3333333333333333
+0026,0
+0027,0.002570694087403599
+
+# Date de début : 20251105
+# Date de fin : 20251202
+Nième jour,Durée d'engagement moyenne par session
+0000,0
+0001,0
+0002,0
+0003,0
+0004,0
+0005,0
+0006,0
+0007,0
+0008,0
+0009,0
+0010,0
+0011,0
+0012,0
+0013,0
+0014,0
+0015,0
+0016,0
+0017,0
+0018,0
+0019,0
+0020,0
+0021,0
+0022,0
+0023,0
+0024,0
+0025,77.8
+0026,0
+0027,0.1946564885496183
+
+#  
+# Date de début : 20251022
+# Date de fin : 20251202
+Cohorte,Utilisateurs actifs
+0000,1
+0001,0
+0002,0
+0003,0
+0004,NaN
+0005,NaN
+0006,NaN
+0007,NaN
+0008,NaN
+0009,NaN
+0010,NaN
+0011,NaN
+0012,NaN
+0013,NaN
+0014,NaN
+0015,NaN
+0016,NaN
+0017,NaN
+0018,NaN
+0019,NaN
+0020,NaN
+0021,NaN
+0022,NaN
+0023,NaN
+0024,NaN
+0025,NaN
+0026,NaN
+0027,NaN
+0028,NaN
+0029,NaN
+0030,NaN
+0031,NaN
+0032,NaN
+0033,NaN
+0034,NaN
+0035,NaN
+0036,NaN
+0037,NaN
+0038,NaN
+0039,NaN
+0040,NaN
+0041,NaN
+
+# Arrivez-vous à fidéliser efficacement vos utilisateurs ?
+# Date de début : 20251019
+# Date de fin : 20251129
+Date,Semaine 0,Semaine 1,Semaine 2,Semaine 3,Semaine 4,Semaine 5
+19 oct. - 25 oct.,0,0,0,0,0,0
+26 oct. - 1 nov.,0,0,0,0,0,-1
+2 nov. - 8 nov.,0,0,0,0,-1,-1
+9 nov. - 15 nov.,0,0,0,-1,-1,-1
+16 nov. - 22 nov.,0,0,-1,-1,-1,-1
+23 nov. - 29 nov.,0,-1,-1,-1,-1,-1
+
+# D'où provient votre valeur moyenne sur 120 jours ?
+# Date de début : 20251105
+# Date de fin : 20251202
+Groupe de canaux principal du premier utilisateur (Groupe de canaux par défaut),Valeur moyenne sur 120 j
+
+
+#  
+# Date de début : 20251105
+# Date de fin : 20251202
+Titre de la page et classe de l'écran,Vues
+Discover - Diabara TV,788
+Diabara TV - La musique au bout des doigts,52
+
+#  
+# Date de début : 20251105
+# Date de fin : 20251202
+Nom de l'événement,Nombre d'événements
+page_view,840
+session_start,794
+first_visit,783
+user_engagement,34
+Song Play,6
+first_play,1
+play_music,1
+
+# Quels sont vos événements clés les plus performants ?
+# Date de début : 20251105
+# Date de fin : 20251202
+Nom de l'événement,Événements clés
+
+
+#  
+# Date de début : 20251105
+# Date de fin : 20251202
+Nième jour,Revenu total
+
+
+# Date de début : 20251105
+# Date de fin : 20251202
+Nième jour,Revenus issus des achats
+
+
+# Date de début : 20251105
+# Date de fin : 20251202
+Nième jour,Total des revenus publicitaires
+
+
+#  
+# Date de début : 20251105
+# Date de fin : 20251202
+Nième jour,Revenus moyens des achats par utilisateur actif
+
+
+#  
+# Date de début : 20251105
+# Date de fin : 20251202
+Identifiant du pays,Utilisateurs actifs
+BE,1
+BF,1
+CG,1
+CI,221
+CN,2
+ES,15
+FR,2
+GA,1
+GN,2
+IT,1
+JP,1
+ML,524
+SN,5
+TG,2
+TR,1
+US,1
+
+# Date de début : 20251105
+# Date de fin : 20251202
+Pays,Utilisateurs actifs
+ML,524
+CI,221
+ES,15
+SN,5
+CN,2
+FR,2
+GN,2
+
+#  
+# Date de début : 20251105
+# Date de fin : 20251202
+Modèle de l'appareil,Utilisateurs actifs

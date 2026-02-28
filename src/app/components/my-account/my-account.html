@@ -1,0 +1,57 @@
+<div class="w-full  bg-slate-300 flex flex-col p-4 rounded-2xl ">
+    <div class="min-h-32 flex flex-col justify-between bg-primary bg-gradient-to-b from-primary-800 via-primary-700  to-orange-400 rounded-lg p-4">
+      
+      
+      <div>
+        <h1 class="text-black text-xs font-bold"> {{userData?.agent?.lastname + ' ' + userData?.agent?.firstname}} </h1>
+        <p class="text-gray-700 text-xs"> Titulaire du compte </p>
+
+      </div> 
+        <div class="flex items-center justify-between mt-2 text-black font-semibold text-md">
+            **** **** **** {{userData?.agent?.account?.account_number.slice(-4) }}
+          </div>
+      </div>
+
+
+      <div class="mt-4 flex flex-col items-start text-black">
+        <h1 class="text-xs font-semibold text-gray-400"> Solde courant </h1>
+
+
+        <div class="flex justify-between items-center w-full" >
+
+          @if(isBalanceVisible){
+            <span class="font-bold text-gray-800 text-xl"> {{formatNumber(userData?.agent?.account?.balance)}} Fcfa</span>
+          }@else{
+            <span class="font-bold text-gray-800 text-xl"> **** </span>
+          }
+
+            <div  (click)="handleBalanceVisibility()" class="flex items-center justify-center p-2 bg-white rounded-full">
+              <svg class="hover:scale-125 cursor-pointer" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15.5799 11.9999C15.5799 13.9799 13.9799 15.5799 11.9999 15.5799C10.0199 15.5799 8.41992 13.9799 8.41992 11.9999C8.41992 10.0199 10.0199 8.41992 11.9999 8.41992C13.9799 8.41992 15.5799 10.0199 15.5799 11.9999Z" stroke="#12033A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M11.9998 20.2707C15.5298 20.2707 18.8198 18.1907 21.1098 14.5907C22.0098 13.1807 22.0098 10.8107 21.1098 9.4007C18.8198 5.8007 15.5298 3.7207 11.9998 3.7207C8.46984 3.7207 5.17984 5.8007 2.88984 9.4007C1.98984 10.8107 1.98984 13.1807 2.88984 14.5907C5.17984 18.1907 8.46984 20.2707 11.9998 20.2707Z" stroke="#12033A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+          
+                
+        </div>
+        
+      </div>
+
+      <!-- <div class="flex flex-col mt-4">
+
+        <span class="text-xs text-gray-400"> Revenu </span>
+        <div class="flex justify-between items-center w-full" >
+          @if(isRevenueVisible){
+            <span class="text-emerald-600 text-sm font-semibold"> {{formatNumber(userData?.agent?.account?.revenue) ?? '17 500'}} Fcfa </span>
+          }@else{
+            <span class="text-emerald-600 text-sm font-semibold"> **** </span>
+          }
+        
+        <div  (click)="handleBalanceVisibilityRevenue()" class="flex items-center justify-center p-2 bg-white rounded-full">
+        <svg  class="hover:scale-125 cursor-pointer" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15.5799 11.9999C15.5799 13.9799 13.9799 15.5799 11.9999 15.5799C10.0199 15.5799 8.41992 13.9799 8.41992 11.9999C8.41992 10.0199 10.0199 8.41992 11.9999 8.41992C13.9799 8.41992 15.5799 10.0199 15.5799 11.9999Z" stroke="#12033A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M11.9998 20.2707C15.5298 20.2707 18.8198 18.1907 21.1098 14.5907C22.0098 13.1807 22.0098 10.8107 21.1098 9.4007C18.8198 5.8007 15.5298 3.7207 11.9998 3.7207C8.46984 3.7207 5.17984 5.8007 2.88984 9.4007C1.98984 10.8107 1.98984 13.1807 2.88984 14.5907C5.17984 18.1907 8.46984 20.2707 11.9998 20.2707Z" stroke="#12033A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+    </div> -->
+</div>

@@ -1,0 +1,21 @@
+<div class="w-full">
+  @for(item of data; track $index ) {
+
+  <a [routerLink]="item?.route" [ngClass]="getActionColor(item.id)" class="flex w-full m-2 rounded-2xl py-2 px-0.5 cursor-pointer hover:opacity-90 transition-opacity">
+    <span
+      [ngClass]="getIconColor(item.id)"
+      class="mr-3 flex items-center justify-center rounded-full h-8 w-8"
+    >
+      <ng-icon
+        *ngIf="item?.icon"
+        [name]="item?.icon"
+        class="w-5 h-5 flex items-center justify-center flex-shrink-0"
+      >
+      </ng-icon>
+    </span>
+
+    <p class="font-semibold">{{ item?.title }}</p>
+  </a>
+
+  }
+</div>

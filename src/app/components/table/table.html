@@ -1,0 +1,196 @@
+<div class="space-y-4">
+  <!-- Filtres -->
+  <div *ngIf="filters?.length" class="flex flex-wrap gap-3 w-full bg-white/80 border border-gray-200 rounded-2xl shadow-sm px-4 py-3 mb-4  flex-around justify-start  items-center ">
+    <ng-container *ngFor="let f of filters">
+      <div class="flex flex-col">
+        <label class="text-[10px] uppercase tracking-wide text-gray-500">{{
+          f.placeholder || f.key
+        }}</label>
+        <ng-container [ngSwitch]="f.type">
+          <select
+            *ngSwitchCase="'select'"
+            class="border rounded px-2 py-1 text-sm"
+            (change)="onFilterChange(f.key, $any($event.target).value)"
+          >
+            <option value="">-- Tous --</option>
+            <option *ngFor="let o of f.options" [value]="o.value">{{ o.label }}</option>
+          </select>
+          <input
+            *ngSwitchDefault
+            type="text"
+            class="w-full text-sm px-3 py-2 rounded-lg border border-gray-200 bg-white transition hover:shadow-sm focus:ring-2 focus:ring-primary-300"
+            (input)="onFilterChange(f.key, $any($event.target).value)"
+          />
+        </ng-container>
+      </div>
+    </ng-container>
+
+    <select name="export" id="export"  (change)="exportExcelClient($event.target)" class="p-2 rounded-lg border w-32 border-gray-200 bg-white text-sm transition hover:shadow-sm mt-4 focus:ring-2 focus:ring-primary-300">
+      <option value="" disabled selected>Export</option>
+      <option value="pdf">PDF</option>
+      <option value="excel">Excel</option>
+      <option value="csv">CSV</option>
+    </select>
+  </div>
+
+  <!-- Table -->
+  <div class="relative">
+    <div
+      *ngIf="loading"
+      class="absolute inset-0 bg-white/50 backdrop-blur-sm flex items-center justify-center z-10"
+    >
+      <span class="text-sm text-gray-600 animate-pulse">Chargement...</span>
+    </div>
+    <table class="min-w-full bg-white rounded-lg overflow-hidden text-sm">
+      <thead >
+        <tr class="border-b border-primary bg-primary rounded-3xl py-4 text-black">
+          <th
+            *ngFor="let c of columns"
+            (click)="toggleSort(c)"
+            [class.cursor-pointer]="c.sortable"
+            class="px-4 py-6 border-b-2 border-primary-800 bg-primary-900 text-left text-xs font-semibold text-black uppercase tracking-wider select-none"
+            [ngClass]="c.widthClass"
+          >
+            <div class="flex items-center gap-1">
+              <span>{{ c.label }}</span>
+              <span *ngIf="c.sortable" class="text-[10px]">
+                <ng-container *ngIf="sortKey === c.key">
+                  {{ sortDir === 'asc' ? '▲' : '▼' }}
+                </ng-container>
+                <ng-container *ngIf="sortKey !== c.key">⇅</ng-container>
+              </span>
+            </div>
+          </th>
+          <th
+            *ngIf="actions.length"
+            class="px-4 py-3 border-b-2 border-primary-800 bg-primary-900 text-xs font-semibold text-black uppercase tracking-wider text-right"
+          >
+            Actions
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of pagedData" class="hover:bg-gray-50">
+          <td
+            *ngFor="let c of columns"
+            class="px-4 py-3 border-b border-gray-200"
+            [ngClass]="{
+              'text-left': c.align === 'left' || !c.align,
+              'text-center': c.align === 'center',
+              'text-right': c.align === 'right'
+            }"
+          >
+            <ng-container [ngSwitch]="true">
+              <span *ngSwitchCase="c.key === 'activate' || c.key === 'status' || c.key === 'isAuthentic'" [innerHTML]="formatCell(c, row)"></span>
+              <img *ngSwitchCase="c.format === 'logo'" [src]="formatCell(c, row)" alt="Logo" class="w-10 h-10 rounded-full">
+              <span *ngSwitchDefault>{{ formatCell(c, row) }}</span>
+            </ng-container>
+          </td>
+          <td *ngIf="actions.length" class="px-4 py-3 border-b border-gray-200 text-right">
+            <div class=" gap-2 flex justify-center items-center">
+              <button
+                *ngFor="let a of actions"
+                [ngClass]="a.id === 'access' && row.status_access === 0 ? '' : 'bg-primary-900 hover:bg-primary-800'"
+                class="px-2 py-1 cursor-pointer text-black text-[11px] rounded-2xl font-medium transition flex items-center gap-1"
+                (click)="doAction(a, row)"
+              >
+                <ng-container *ngIf="getActionIcon(a.id, row) as icon">
+                  <ng-icon
+                    [name]="icon"
+                    [ngClass]="
+                      row.activate  || row.status_access === 0  ? 'text-green-600' : 'text-red-600'
+                    "
+                    [matTooltip]="
+                      a.id === 'suppr'
+                        ? row.activate
+                          ? 'Désactiver'
+                          : 'Activer'
+                        : row.status_access == 0 && a.id === 'access'
+                        ? a.label + ' créee'
+                        : a.id === 'access' && row.status_access !== 0
+                        ? 'Accès non disponible'
+                        : a.label
+                    "
+                    [style.color]="
+                      (row.activate && a.id === 'suppr') ||
+                      a.id === 'delete' ||
+                      row.status_access === 0 && a.id === 'access'
+                        ? '#16a34a'
+                        : '#fff00'
+                    "
+                    matTooltipPosition="above"
+                    matTooltipShowDelay="300"
+                    matTooltipHideDelay="0"
+                    class="inline-block font-bold w-10 h-10"
+                    size="18"
+                    [attr.aria-label]="row.activate ? 'Activer' : 'Desactiver'"
+                  >
+                  </ng-icon>
+                </ng-container>
+                <!-- {{ a.label }} -->
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="!pagedData.length && !loading">
+          <td
+            [attr.colspan]="columns.length + (actions.length ? 1 : 0)"
+            class="text-center py-6 text-gray-500 text-sm"
+          >
+            Aucune donnée
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div
+  *ngIf="pagination"
+  class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded border"
+>
+  <span class="text-xs sm:text-sm text-gray-700">
+    {{ (pagination.page - 1) * pagination.pageSize + 1 }}
+    -
+    {{ calculateMin(pagination.page * pagination.pageSize, pagination.total) }}
+    sur {{ pagination.total }} entrées
+  </span>
+  <div class="flex items-center gap-1">
+    <!-- Bouton Précédent -->
+    <button
+      class="px-3 py-1 text-xs rounded bg-gray-200 hover:bg-gray-300 disabled:opacity-40"
+      (click)="goTo(pagination.page - 1)"
+      [disabled]="pagination.page === 1"
+    >
+      Préc.
+    </button>
+
+    <!-- Pages -->
+    <ng-container *ngFor="let p of pages()">
+      <button
+        *ngIf="p !== -1; else ellipsis"
+        class="px-3 py-1 text-xs rounded"
+        [ngClass]="
+          p === pagination.page ? 'bg-primary-900 text-black' : 'bg-gray-200 hover:bg-gray-300'
+        "
+        (click)="goTo(p)"
+      >
+        {{ p }}
+      </button>
+
+      <ng-template #ellipsis>
+        <span class="px-2 text-xs">...</span>
+      </ng-template>
+    </ng-container>
+
+    <!-- Bouton Suivant -->
+    <button
+      class="px-3 py-1 text-xs rounded bg-gray-200 hover:bg-gray-300 disabled:opacity-40"
+      (click)="goTo(pagination.page + 1)"
+      [disabled]="pagination.page >= getTotalPages()"
+    >
+      Suiv.
+    </button>
+  </div>
+</div>
+</div>

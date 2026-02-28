@@ -1,0 +1,59 @@
+<div class="p-6 bg-white border-l-4 border-green-500 rounded-lg shadow-md">
+  <div class="flex items-center mb-4">
+    <svg class="w-6 h-6 text-green-500 mr-2" fill="none" stroke="currentColor" stroke-width="2"
+      viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <h2 class="text-2xl font-bold text-green-700 text-center w-full">Demande envoyé avec succès</h2>
+  </div>
+
+  <div class="grid grid-cols-2 gap-6">
+    <!-- Colonne de gauche -->
+    <div>
+      <h3 class="text-lg font-semibold text-gray-700 border-b pb-2 mb-4">Informations personnelles</h3>
+      <p><strong>Prénom :</strong> {{ data.prenom }}</p>
+      <p><strong>Nom :</strong> {{ data.nom }}</p>
+      <p><strong>Email :</strong> {{ data.email }}</p>
+      <p><strong>Téléphone :</strong> {{ data.telephone }}</p>
+      <p><strong>Nationalité :</strong> {{ data.nationalite_code }}</p>
+      <p><strong>Pays de résidence :</strong> {{ data.pays_residence_code }}</p>
+
+      <h3 class="text-lg font-semibold text-gray-700 border-b pb-2 mt-6 mb-4">Informations sur le compte</h3>
+      <p><strong>Type de compte :</strong> {{ data.type_account_id }}</p>
+      <p><strong>Agence (Code) :</strong> {{ data.code_agence }}</p>
+    </div>
+
+    <!-- Colonne de droite -->
+    <div>
+      <h3 class="text-lg font-semibold text-gray-700 border-b pb-2 mb-4">Informations professionnelles</h3>
+      <p><strong>Profession :</strong> {{ data.profession }}</p>
+      <p><strong>Nature du contrat :</strong> {{ data.nature_contrat }}</p>
+      <p><strong>Tranche de revenu :</strong> {{ data.tranche_revenu }}</p>
+      <p><strong>Secteur d'activité :</strong> {{ data.secteur_activite_pro }}</p>
+      <p><strong>Raison sociale :</strong> {{ data.raison_sociale }}</p>
+      <p><strong>Sigle :</strong> {{ data.sigle }}</p>
+
+      <h3 class="text-lg font-semibold text-gray-700 border-b pb-2 mt-6 mb-4">Informations sur la pièce d'identité</h3>
+      <p><strong>Type de pièce :</strong> {{ data.type_piece_id }}</p>
+      <p><strong>Numéro de pièce :</strong> {{ data.numero_piece }}</p>
+      <p><strong>Date de délivrance :</strong> {{ data.date_delivrance | date }}</p>
+      <p><strong>Date d'expiration :</strong> {{ data.date_expiration | date }}</p>
+    </div>
+  </div>
+
+  <div class="flex justify-end space-x-4 mt-6">
+    <button
+      class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+      (click)="print()"
+    >
+      Imprimer
+    </button>
+
+    <button
+      class="px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400"
+      (click)="close()"
+    >
+      Fermer
+    </button>
+  </div>
+</div>

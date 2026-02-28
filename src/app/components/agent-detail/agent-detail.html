@@ -1,0 +1,127 @@
+<div class="w-full h-full py-4 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 overflow-y-auto flex flex-col px-6">
+  <!-- Header avec bouton fermer -->
+  <div class="w-full flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold text-gray-800">Détails de l'Agent</h2>
+    <button
+      (click)="closeDialog()"
+      class="p-2 hover:bg-gray-200 rounded-full transition-all duration-200"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <app-modal-skeleton [isVisible]="isSubmitting" [showProgress]="true"></app-modal-skeleton>
+
+  <!-- Informations de l'agent -->
+  <div class="w-full bg-gray-100 rounded-2xl p-6 mb-6">
+    <h3 class="text-lg font-bold w-full border-b border-gray-400 pb-3 mb-4">Informations de l'Agent</h3>
+    <div class="grid grid-cols-2 gap-4">
+      <div class="flex justify-between py-2">
+        <span class="text-sm font-semibold text-gray-700">Nom :</span>
+        <span class="text-sm text-gray-900">{{ agent?.lastname || 'N/A' }}</span>
+      </div>
+      <div class="flex justify-between py-2">
+        <span class="text-sm font-semibold text-gray-700">Prénom :</span>
+        <span class="text-sm text-gray-900">{{ agent?.firstname || 'N/A' }}</span>
+      </div>
+      <div class="flex justify-between py-2">
+        <span class="text-sm font-semibold text-gray-700">Email :</span>
+        <span class="text-sm text-gray-900">{{ agent?.email || 'N/A' }}</span>
+      </div>
+      <div class="flex justify-between py-2">
+        <span class="text-sm font-semibold text-gray-700">Téléphone :</span>
+        <span class="text-sm text-gray-900">{{ agent?.phone_number || 'N/A' }}</span>
+      </div>
+      <div class="flex justify-between py-2">
+        <span class="text-sm font-semibold text-gray-700">Statut :</span>
+        <span
+          [ngClass]="agent?.activate ? 'text-green-600' : 'text-red-600'"
+          class="text-sm font-semibold"
+        >
+          {{ agent?.activate ? 'Actif' : 'Inactif' }}
+        </span>
+      </div>
+      <div class="flex justify-between py-2">
+        <span class="text-sm font-semibold text-gray-700">Date de création :</span>
+        <span class="text-sm text-gray-900">{{ formatDate(agent?.createdAt) || 'N/A' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vue conditionnelle : Agent actif - Afficher les opérations -->
+  <div *ngIf="agent?.activate === true && !showActivationForm" class="w-full">
+    <div class="w-full bg-white rounded-2xl p-6 shadow-sm">
+      <h3 class="text-lg font-bold w-full border-b border-gray-400 pb-3 mb-4">
+        5 Dernières Opérations
+      </h3>
+
+      @if(isLoadingOperations) {
+        <app-skeleton [rows]="5" [columns]="5" [hasActions]="false" [actionsCount]="0"></app-skeleton>
+      } @else {
+        @if(operations.length === 0) {
+          <div class="text-center py-8 text-gray-500">
+            <p>Aucune opération trouvée pour cet agent.</p>
+          </div>
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead>
+                <tr class="border-b border-gray-200">
+                  <th class="text-left py-3 px-4 text-sm font-semibold text-gray-700">Référence</th>
+                  <th class="text-left py-3 px-4 text-sm font-semibold text-gray-700">Service</th>
+                  <th class="text-left py-3 px-4 text-sm font-semibold text-gray-700">Montant</th>
+                  <th class="text-left py-3 px-4 text-sm font-semibold text-gray-700">Statut</th>
+                  <th class="text-left py-3 px-4 text-sm font-semibold text-gray-700">Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let operation of operations" class="border-b border-gray-100 hover:bg-gray-50">
+                  <td class="py-3 px-4 text-sm text-gray-900">{{ operation?.reference || 'N/A' }}</td>
+                  <td class="py-3 px-4 text-sm text-gray-900">
+                    {{ operation?.service?.name || 'N/A' }}
+                  </td>
+                  <td class="py-3 px-4 text-sm text-gray-900 font-semibold">
+                    {{ formatAmount(operation?.amount) }} {{ operation?.currency || 'XOF' }}
+                  </td>
+                  <td class="py-3 px-4 text-sm">
+                    <span [ngClass]="getStatusClass(operation?.status)" class="font-semibold">
+                      {{ getStatusLabel(operation?.status) }}
+                    </span>
+                  </td>
+                  <td class="py-3 px-4 text-sm text-gray-600">
+                    {{ formatDate(operation?.createdAt) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Vue conditionnelle : Agent inactif - Afficher le formulaire d'activation -->
+  <div *ngIf="!agent?.activate || showActivationForm" class="w-full">
+    <div class="w-full bg-white rounded-2xl p-6 shadow-sm">
+      <h3 class="text-lg font-bold w-full border-b border-gray-400 pb-3 mb-4">
+        Activation de l'Agent
+      </h3>
+      <p class="text-sm text-gray-600 mb-6">
+        Cet agent n'est pas encore activé. Veuillez remplir les informations du compte pour l'activer.
+      </p>
+
+      <div class="w-full">
+      <button
+        (click)="openActivationForm()"
+        [disabled]="isSubmitting"
+        class="w-full p-4 bg-primary hover:bg-primary-light text-black rounded-lg font-medium text-sm transition-all duration-200 ease-in-out shadow-md hover:shadow-lg transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {{ isSubmitting ? 'Activation en cours...' : 'Activer l\'agent' }}
+      </button>
+      </div>
+    </div>
+  </div>
+</div>
+

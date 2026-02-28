@@ -1,0 +1,39 @@
+
+
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 mt-10">
+<tr *ngFor="let row of skeletonRows; trackBy: trackByIndex" class="border-t border-gray-200 w-full">
+    <td *ngFor="let col of skeletonColumns; trackBy: trackByIndex" class="px-4 py-3 w-full">
+      <div class="animate-pulse">
+        <!-- Skeleton pour nom avec avatar -->
+        <div *ngIf="col === 0" class="flex items-center">
+          <div class="w-8 h-8 bg-slate-300 rounded-full mr-3"></div>
+          <div>
+            <div class="h-4 bg-slate-300 rounded w-24 mb-1"></div>
+            <div class="h-3 bg-slate-200 rounded w-32"></div>
+          </div>
+        </div>
+        
+        <!-- Skeleton pour status -->
+        <div *ngIf="col === 1" class="inline-block">
+          <div class="h-6 bg-slate-300 rounded-full w-20"></div>
+        </div>
+        
+        <!-- Skeleton pour colonnes normales -->
+        <div *ngIf="col > 1" class="h-4 bg-slate-300 rounded" 
+             [class.w-16]="col % 3 === 0"
+             [class.w-24]="col % 3 === 1" 
+             [class.w-20]="col % 3 === 2">
+        </div>
+      </div>
+    </td>
+    
+    <!-- Skeleton pour actions -->
+    <td *ngIf="hasActions" class="px-4 py-3 text-right">
+      <div class="inline-flex gap-1">
+        <div *ngFor="let action of skeletonActions; trackBy: trackByIndex" 
+             class="w-8 h-8 bg-slate-300 rounded animate-pulse">
+        </div>
+      </div>
+    </td>
+  </tr>
+</div>

@@ -1,0 +1,105 @@
+<div class="flex flex-col h-full w-full">
+  <div class="flex-1 overflow-y-auto p-4 w-full">
+    <!-- Section de bienvenue -->
+    <div class="welcome-section bg-gradient-to-br from-primary-600 via-primary-500 to-orange-400 rounded-2xl p-6 shadow-xl mb-6 animate-fadeIn">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl md:text-3xl font-bold text-black mb-2">
+            {{ getGreeting() }}, {{ getAgentName() }}
+          </h1>
+          <p class="text-black/90 text-sm md:text-base">
+            {{ getFormattedDate() }}
+          </p>
+        </div>
+        <div class="hidden md:flex items-center justify-center w-16 h-16 bg-white/20 rounded-full backdrop-blur-sm">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 5C13.66 5 15 6.34 15 8C15 9.66 13.66 11 12 11C10.34 11 9 9.66 9 8C9 6.34 10.34 5 12 5ZM12 19.2C9.5 19.2 7.29 17.92 6 15.98C6.03 13.99 10 12.9 12 12.9C13.99 12.9 17.97 13.99 18 15.98C16.71 17.92 14.5 19.2 12 19.2Z" fill="white"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section des statistiques principales -->
+    <div class="w-full mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card: Vouchers vendus aujourd'hui -->
+        <div class="card-animate bg-white rounded-2xl p-6 shadow-lg border-l-4 border-blue-500 hover:shadow-xl transition-shadow duration-300" [style.animation-delay]="'0s'">
+          <div class="flex items-center justify-between mb-4">
+            <div class="bg-blue-100 rounded-full p-3">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <h3 class="text-gray-600 text-sm font-semibold mb-1">Vouchers vendus aujourd'hui</h3>
+          <p class="text-2xl font-bold text-gray-800">{{ totalVouchersToday }}</p>
+          <p class="text-sm text-gray-500 mt-1">{{ formatAmount(totalAmountToday) }} FCFA</p>
+        </div>
+
+        <!-- Card: Total de la semaine -->
+        <div class="card-animate bg-white rounded-2xl p-6 shadow-lg border-l-4 border-green-500 hover:shadow-xl transition-shadow duration-300" [style.animation-delay]="'0.1s'">
+          <div class="flex items-center justify-between mb-4">
+            <div class="bg-green-100 rounded-full p-3">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 9L12 2L21 9V20C21 20.5304 20.7893 21.0391 20.4142 21.4142C20.0391 21.7893 19.5304 22 19 22H5C4.46957 22 3.96086 21.7893 3.58579 21.4142C3.21071 21.0391 3 20.5304 3 20V9Z" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M9 22V12H15V22" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <h3 class="text-gray-600 text-sm font-semibold mb-1">Total de la semaine</h3>
+          <p class="text-2xl font-bold text-gray-800">{{ totalVouchersWeek }}</p>
+          <p class="text-sm text-gray-500 mt-1">{{ formatAmount(totalAmountWeek) }} FCFA</p>
+        </div>
+
+        <!-- Card: En attente -->
+        <div class="card-animate bg-white rounded-2xl p-6 shadow-lg border-l-4 border-orange-500 hover:shadow-xl transition-shadow duration-300" [style.animation-delay]="'0.2s'">
+          <div class="flex items-center justify-between mb-4">
+            <div class="bg-orange-100 rounded-full p-3">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 8V12M12 16H12.01M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="#F97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <h3 class="text-gray-600 text-sm font-semibold mb-1">En attente de confirmation</h3>
+          <p class="text-2xl font-bold text-gray-800">{{ pendingVouchers }}</p>
+          <p class="text-sm text-gray-500 mt-1">Vouchers non confirmés</p>
+        </div>
+
+        <!-- Card: Services EPASS -->
+        @if(isLoading) {
+          <app-card-skeleton></app-card-skeleton>
+        } @else {
+          @for (item of services; track $index) {
+            @if(item.total_amount > 0) {
+              <div class="card-animate" [style.animation-delay]="($index * 0.1 + 0.3) + 's'">
+                <app-card-service [data]="item"></app-card-service>
+              </div>
+            }
+          }
+        }
+      </div>
+    </div>
+
+    <!-- Section inférieure: Compte et graphiques -->
+    <div class="w-full flex flex-col lg:flex-row gap-4">
+      <!-- Compte agent -->
+      <div class="w-full lg:w-1/3">
+        <app-my-account [userData]="user"></app-my-account>
+      </div>
+
+      <!-- Historique et graphique -->
+      <div class="w-full lg:w-2/3 flex flex-col gap-4">
+        <!-- Historique -->
+        <div class="bg-white rounded-2xl p-4 shadow-lg">
+          <app-history></app-history>
+        </div>
+
+        <!-- Graphique -->
+        <div class="bg-white rounded-2xl p-4 shadow-lg flex flex-col">
+          <h2 class="text-lg font-bold text-gray-800 mb-4 px-2">Graphique des opérations</h2>
+          <app-card-chart class="w-full"></app-card-chart>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,36 @@
+/* Styles pour le dropdown utilisateur */
+.user-dropdown-container {
+  position: relative;
+}
+
+/* Animation pour l'ouverture du dropdown */
+.user-dropdown-container > div[ng-reflect-ng-if] {
+  animation: fadeInDown 0.2s ease-out;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Styles pour les éléments du dropdown */
+.user-dropdown-container a,
+.user-dropdown-container button {
+  text-align: left;
+}
+
+.user-dropdown-container a:focus,
+.user-dropdown-container button:focus {
+  outline: none;
+}
+
+/* Assurer que le dropdown est au-dessus des autres éléments */
+.user-dropdown-container .absolute {
+  z-index: 1000;
+}

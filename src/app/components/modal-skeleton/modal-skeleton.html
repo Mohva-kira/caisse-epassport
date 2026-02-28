@@ -1,0 +1,92 @@
+<!-- Modal Overlay -->
+<div *ngIf="isVisible" 
+     class="fixed inset-0 bg-black/30 bg-opacity-30 flex items-center justify-center z-50 p-4">
+  
+  <!-- Modal Content -->
+  <div class="bg-white rounded-lg p-6 max-w-md w-full mx-auto shadow-xl transform transition-all duration-300 ease-out">
+    
+    <!-- Header Skeleton -->
+    <div class="flex items-center mb-6">
+      <div class="animate-pulse">
+        <div class="w-10 h-10 bg-slate-300 rounded-full"></div>
+      </div>
+      <div class="ml-3 flex-1">
+        <div class="animate-pulse">
+          <div class="h-5 bg-slate-300 rounded w-32 mb-2"></div>
+          <div class="h-3 bg-slate-200 rounded w-48"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Skeleton -->
+    <div class="mb-6 space-y-3">
+      <div class="animate-pulse">
+        <div class="h-4 bg-slate-300 rounded w-full"></div>
+      </div>
+      <div class="animate-pulse">
+        <div class="h-4 bg-slate-200 rounded w-4/5"></div>
+      </div>
+      <div class="animate-pulse">
+        <div class="h-4 bg-slate-300 rounded w-3/4"></div>
+      </div>
+    </div>
+
+    <!-- Details Section Skeleton -->
+    <div class="bg-slate-50 rounded-lg p-4 mb-6">
+      <div class="space-y-3">
+        <div class="flex justify-between items-center">
+          <div class="animate-pulse">
+            <div class="h-3 bg-slate-300 rounded w-20"></div>
+          </div>
+          <div class="animate-pulse">
+            <div class="h-3 bg-slate-200 rounded w-24"></div>
+          </div>
+        </div>
+        <div class="flex justify-between items-center">
+          <div class="animate-pulse">
+            <div class="h-3 bg-slate-300 rounded w-16"></div>
+          </div>
+          <div class="animate-pulse">
+            <div class="h-3 bg-slate-200 rounded w-28"></div>
+          </div>
+        </div>
+        <div class="flex justify-between items-center">
+          <div class="animate-pulse">
+            <div class="h-3 bg-slate-300 rounded w-18"></div>
+          </div>
+          <div class="animate-pulse">
+            <div class="h-3 bg-slate-200 rounded w-20"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Animation Center -->
+    <div class="flex justify-center items-center mb-6">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-600"></div>
+      <span class="ml-3 text-slate-600 text-sm font-medium animate-pulse">Chargement...</span>
+    </div>
+
+    <!-- Action Buttons Skeleton -->
+    <div class="flex gap-3">
+      <div class="flex-1 animate-pulse">
+        <div class="h-10 bg-slate-300 rounded-md"></div>
+      </div>
+      <div class="flex-1 animate-pulse">
+        <div class="h-10 bg-slate-200 rounded-md"></div>
+      </div>
+    </div>
+
+    <!-- Optional Progress Bar -->
+    <div *ngIf="showProgress" class="mt-4">
+      <div class="w-full bg-slate-200 rounded-full h-2">
+        <div class="bg-slate-600 h-2 rounded-full animate-pulse" 
+             [style.width.%]="progressValue">
+        </div>
+      </div>
+      <p class="text-xs text-slate-500 mt-2 text-center animate-pulse">
+        Traitement en cours...
+      </p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,37 @@
+<div class="w-full px-6">
+    <app-modal-skeleton [isVisible]="isModalLoading" [showProgress]="true"> </app-modal-skeleton>
+    <app-error [isError]="isModalError" [message]="errorMessage"> </app-error>
+  
+    <app-confirm 
+    [text]="'Voulez-vous vraiment supprimer cette réclamation ?'"
+    (onYes)="handleDelete()"
+    (onNo)="handleCancel()"
+    [isVisible]="showConfirm">
+  </app-confirm>
+  
+    @if(isLoading){
+    <div class="w-full px-6">
+      <app-skeleton
+        *ngIf="isLoading"
+        [rows]="pageSize"
+        [columns]="columns.length"
+        [hasActions]="actions.length > 0"
+        [actionsCount]="actions.length"
+      >
+      </app-skeleton>
+    </div>
+    } @else {
+    <div class="w-full px-6">
+      <app-admin-table
+        [columns]="columns"
+        [data]="data"
+        
+        [pagination]="pagination"
+        [actions]="actions"
+        (action)="onAction($event)"
+        (pageChange)="pagination.page = $event.page"
+      >
+      </app-admin-table>
+    </div>
+    }
+  </div>
