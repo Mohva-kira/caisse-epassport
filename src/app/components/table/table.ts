@@ -8,7 +8,9 @@ import {
   heroArrowDownTray, 
   heroMinusCircle,
   heroCheckCircle,
-  heroPrinter
+  heroPrinter,
+  heroArrowPath,
+  heroXMark
 } from '@ng-icons/heroicons/outline';
 import { ionKey, ionSettings, ionSettingsOutline } from '@ng-icons/ionicons';
 import { MatDialogClose } from "@angular/material/dialog";
@@ -20,6 +22,7 @@ export interface TableColumn {
   key: string;
   label: string;
   sortable?: boolean;
+  type?: 'text' | 'number' | 'date' | 'currency' | 'activate' | 'logo';
   widthClass?: string;
   align?: 'left' | 'center' | 'right';
   format?: 'number' | 'date' | 'currency' | 'text' | 'activate' | 'logo';
@@ -57,6 +60,7 @@ export interface TableAction {
 
 @Component({
   selector: 'app-table',
+  standalone: true,
   imports: [CommonModule, NgIconComponent, MatDialogClose, MatTooltipModule   ],
 providers: [
     provideIcons({ 
@@ -68,7 +72,9 @@ providers: [
       heroCheckCircle,
       ionKey,
       ionSettingsOutline,
-      heroPrinter
+      heroPrinter,
+      heroArrowPath,
+      heroXMark
     }) 
   ],
   templateUrl: './table.html',
@@ -528,6 +534,24 @@ export class Table {
     }
   }
 
+  shouldShowAction(action: TableAction, row: any): boolean {
+    const status = row['status'];
+    const actionId = action.id.toLowerCase();
+
+    // Afficher le bouton regenerer seulement si le status est NOT_GENERATED
+    if (actionId === 'regenerer') {
+      return status === 'NOT_GENERATED' || status === 'NOT_CREATED';
+    }
+
+    // Afficher le bouton imprimer seulement si le status est confirmed ou valid
+    if (actionId === 'imprimer') {
+      return status === 'confirmed' || status === 'CONFIRMED' || status === 'valid' || status === 'valide';
+    }
+
+    // Pour toutes les autres actions, les afficher par défaut
+    return true;
+  }
+
   getActionIcon(actionId: string, row: any): string {
     // console.log('Getting icon for actionId:', actionId);
     actionId = actionId.toLowerCase();
@@ -539,9 +563,17 @@ export class Table {
     }
 
     if(actionId === 'imprimer'){
-      const isConfirmed = row['status'] === 'confirmed';
+      const isConfirmed = row['status'] === 'confirmed' || row['status'] === 'CONFIRMED' || row['status'] === 'valid' || row['status'] === 'valide';
       actionId =  isConfirmed ? 'confirmed' : 'imprimer';
     }
+
+  if(row['status'] === 'NOT_GENERATED' || row['status'] === 'NOT_CREATED'){
+    actionId = 'regenerer';
+  }else if(row['status'] === 'CANCELED'){
+    actionId = 'cancel';
+  }
+
+    // Mapping vers les noms réels des icônes
     const iconMap: { [key: string]: string } = {
       'voir': 'heroEye',
       'view': 'heroEye',
@@ -555,10 +587,15 @@ export class Table {
       'settings': 'ionSettingsOutline',
       'parametre': 'ionSettingsOutline',
       'suppression': 'heroTrash',
-      'imprimer': 'heroPrinter'
+      'download': 'heroArrowDownTray',
+      'telecharger': 'heroArrowDownTray',
+      'imprimer': 'heroPrinter',
+      'confirmed': 'heroPrinter',
+      'regenerer': 'heroArrowPath',
+      'cancel': 'heroXMark'
     };
     
-    return iconMap[actionId.toLowerCase()] || '';
+    return iconMap[actionId] || '';
   }
 
   pages(): number[] {

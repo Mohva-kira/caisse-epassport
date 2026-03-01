@@ -111,7 +111,7 @@
 
 
     <!-- QR Code -->
-    <div class="mt-6 border border-gray-300 rounded-lg" *ngIf="operation?.qr_image">
+    <div class="mt-6 border border-gray-300 rounded-lg" *ngIf="operation?.qr_image && operation?.status === 'CONFIRMED'">
       <div class="bg-gray-800 text-white px-4 py-2 font-semibold">
         Code QR
       </div>
@@ -133,8 +133,8 @@
     </div>
 
     <!-- Bouton Confirmer et Imprimer -->
-    <div class="mt-6 flex justify-center" *ngIf="operation?.status !== 'confirmed'">
-      <button 
+    <div class="mt-6 flex justify-center" >
+      <button *ngIf="operation?.status !== 'CANCELLED'"
         (click)="openConfirmAndPrintModal()"
         [disabled]="isConfirming"
         class="px-8 py-3 bg-orange-500 hover:bg-orange-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors font-semibold text-lg flex items-center gap-2 shadow-md hover:shadow-lg"
@@ -146,7 +146,7 @@
         <svg *ngIf="!isConfirming" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
         </svg>
-        {{ isConfirming ? 'Confirmation en cours...' : 'Confirmer et Imprimer' }}
+        {{ isConfirming ? 'Confirmation en cours...' : operation?.status === 'NOT_GENERATED' ? 'Regénérer' : operation?.status === 'CONFIRMED' ? 'Reimprimer' : 'Confirmer et Imprimer' }}
       </button>
     </div>
   </div>

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, Output, OnDestroy } from '@angular/core';
 import {
+  FormArray,
   FormControl,
   FormsModule,
   ReactiveFormsModule,
@@ -195,6 +196,93 @@ export class AllFieldsFormComponent implements OnDestroy {
 
   updateComputedFlags() {
     this.isSubmitDisabled = this.isLoadingOrStep2 || !this.isValid;
+  }
+
+  /**
+   * Construit les validateurs pour un champ donné
+   */
+  private buildValidators(field: any): any[] {
+    const validators: any[] = field.required ? [Validators.required] : [];
+    
+    if (field.minLength) {
+      validators.push(Validators.minLength(field.minLength));
+    }
+    if (field.maxLength) {
+      validators.push(Validators.maxLength(field.maxLength));
+    }
+    if (field.pattern) {
+      validators.push(Validators.pattern(field.pattern));
+    }
+    if (field.min !== undefined) {
+      validators.push(Validators.min(field.min));
+    }
+    if (field.max !== undefined) {
+      validators.push(Validators.max(field.max));
+    }
+    
+    if (field.type === 'email') {
+      validators.push(Validators.email);
+    }
+    
+    if (field.type === 'tel' || field.field_id?.includes('phone')) {
+      if (!field.minLength && !field.maxLength && !field.pattern) {
+        validators.push(Validators.minLength(8));
+        validators.push(Validators.maxLength(10));
+        validators.push(Validators.pattern('^[0-9]{8,10}$'));
+      }
+    }
+    
+    if ((field.type === 'text' || field.type === 'textarea') && !field.maxLength) {
+      validators.push(Validators.maxLength(200));
+    }
+    
+    return validators;
+  }
+
+  getArrayFields(field: any) {
+    return field.fields || [];
+  }
+
+  addArrayElement(field: any) {
+    let arrayControl = this.distributeurForm.get(field.field_id);
+    
+    // Si le contrôle n'existe pas ou n'est pas un FormArray, le créer
+    if (!arrayControl || !(arrayControl instanceof FormArray)) {
+      arrayControl = this.fb.array([]);
+      this.distributeurForm.setControl(field.field_id, arrayControl);
+    }
+    
+    // Créer un nouveau FormGroup avec tous les champs enfants
+    const groupControls: { [key: string]: any } = {};
+    const arrayFields = this.getArrayFields(field);
+    
+    if (arrayFields && arrayFields.length > 0) {
+      arrayFields.forEach((subField: any) => {
+        const defaultValue = subField.default !== undefined ? subField.default : '';
+        const subValidators = this.buildValidators(subField);
+        groupControls[subField.field_id] = new FormControl(defaultValue, subValidators);
+      });
+    }
+    
+    // Ajouter le nouveau FormGroup au FormArray
+    (arrayControl as FormArray).push(this.fb.group(groupControls));
+    this.cdr.detectChanges();
+  }
+
+  removeArrayElement(field: any, index: number) {
+    const arrayControl = this.distributeurForm.get(field.field_id);
+    if (arrayControl && arrayControl instanceof FormArray) {
+      arrayControl.removeAt(index);
+      this.cdr.detectChanges();
+    }
+  }
+
+  getArrayControls(field: any) {
+    const arrayControl = this.distributeurForm.get(field.field_id);
+    if (arrayControl && arrayControl instanceof FormArray) {
+      return arrayControl.controls;
+    }
+    return [];
   }
 
   onFormNext(data: any) {
@@ -467,6 +555,32 @@ export class AllFieldsFormComponent implements OnDestroy {
 
     // Parcourt les champs pour créer les contrôles
     this.data.fields.forEach((field: any) => {
+      // Gérer les champs de type array avec FormArray
+      if (field.type === 'array' && field.fields) {
+        const arrayValue = (this.distributeurs && this.distributeurs[field.field_id] !== undefined
+          ? this.distributeurs[field.field_id]
+          : []) || [];
+        
+        // Créer un FormArray avec les éléments existants
+        const formArray = this.fb.array([]);
+        
+        // Si des données existent, créer des FormGroup pour chaque élément
+        if (Array.isArray(arrayValue) && arrayValue.length > 0) {
+          arrayValue.forEach((item: any) => {
+            const groupControls: { [key: string]: any } = {};
+            field.fields.forEach((subField: any) => {
+              const subValue = item[subField.field_id] !== undefined ? item[subField.field_id] : (subField.default ?? '');
+              const subValidators = this.buildValidators(subField);
+              groupControls[subField.field_id] = new FormControl(subValue, subValidators);
+            });
+            formArray.push(this.fb.group(groupControls));
+          });
+        }
+        
+        formControls[field.field_id] = formArray;
+        return;
+      }
+
       const rawValue =
         (this.distributeurs && this.distributeurs[field.field_id] !== undefined
           ? this.distributeurs[field.field_id]
@@ -820,7 +934,6 @@ export class AllFieldsFormComponent implements OnDestroy {
     }
     if(this.isRemettant) this.distributeurForm.value.remettant = this.remettantInfos;
      if(this.data?.onNextCall)this.data?.onNextCall(this.distributeurForm.value);
-    if(this.data?.onFunctionCall)this.data?.onFunctionCall(this.distributeurForm.value);
   }
   previousStep() {
     this.step--;

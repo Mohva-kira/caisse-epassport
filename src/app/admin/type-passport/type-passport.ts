@@ -10,7 +10,7 @@ import { ClientService } from '../../services/client-service';
 import { ToastService } from '../../components/toast-component/toats-service';
 import { ServiceServicesList } from '../../pages/services/service-services-list';
 import { AllFieldsFormComponent } from '../../components/form-dialog/form-dialog.component';
-import { TablePagination } from '../../components/table/table';
+import { TablePagination, TableFilter, TableAction, TableColumn } from '../../components/table/table';
 import { currentService, currentUser } from '../../constants/state';
 import { accountFields, agenceFields, agentFields } from '../../constants/fields';
 import { Direction } from '@angular/cdk/bidi';
@@ -67,7 +67,7 @@ export class TypePassport {
   ];
 
   // Configuration des colonnes pour le tableau
-  columns = [
+  columns: TableColumn[] = [
    
     {
       key: 'name',
@@ -87,7 +87,7 @@ export class TypePassport {
       key: 'createdAt',
       label: 'Date de création',
       type: 'date',
-      format: 'date',
+      format: 'date' as const,
       sortable: true
     },
     
@@ -104,12 +104,14 @@ export class TypePassport {
     
   ];
 
-  filters = { search: '', status: '', role: '' };
+  filters: TableFilter[] = [
+    { key: 'search', label: 'Recherche', type: 'text', placeholder: 'Rechercher...' }
+  ];
   pagination = { page: 1, pageSize: 10, total: 0 };
-  actions = [
-    { id: 'view', label: 'Voir', icon: 'heroEye', color: 'text-blue-600' },
-    { id: 'edit', label: 'Modifier', icon: 'edit', color: 'text-green-600',  },
-    { id: 'delete', label: 'Supprimer', icon: 'delete', color: 'text-red-600', confirm: true }
+  actions: TableAction[] = [
+    { id: 'view', label: 'Voir', icon: 'heroEye', color: 'primary' as const },
+    { id: 'edit', label: 'Modifier', icon: 'edit', color: 'primary' as const },
+    { id: 'delete', label: 'Supprimer', icon: 'delete', color: 'warn' as const, confirm: true }
   ];
 
   // Données mock
@@ -419,8 +421,8 @@ createTypePassport(data: any) {
 
 
 
-  onAction(event: { action: string; item: any }): void {
-    console.log('Action:', event.action, 'Item:', event.item);
+  onAction(event: { actionId: string; row: any }): void {
+    console.log('Action:', event.actionId, 'Item:', event.row);
   }
 
   addNew(): void {
@@ -517,21 +519,21 @@ createTypePassport(data: any) {
     this.showConfirm = false;
   }
 
-  onActionAdmin(e:any){
+  onActionAdmin(e: {actionId: string; row: any}){
     console.log('Action:', e);
-    this.selectedTypePassport = e.item;
-    if(e.action === 'view') {
+    this.selectedTypePassport = e.row;
+    if(e.actionId === 'view') {
       /* voir */
     }
-    if(e.action === 'edit') {
-      console.log('Données de l\'agent pour édition:', e.item);
-      this.selectedTypePassport = e.item;
+    if(e.actionId === 'edit') {
+      console.log('Données de l\'agent pour édition:', e.row);
+      this.selectedTypePassport = e.row;
       this.step = 3;
       this.formStep = 1;
-      this.openDialog('edit', e.item);
+      this.openDialog('edit', e.row);
     }
-    if(e.action === 'delete') {
-      this.activate_or_disable_type_passport(e.item.id);
+    if(e.actionId === 'delete') {
+      this.activate_or_disable_type_passport(e.row.id);
     }
   }
 

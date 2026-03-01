@@ -1,21 +1,30 @@
-<div class="w-full">
+<div class="w-full space-y-2">
   @for(item of data; track $index ) {
-
-  <a [routerLink]="item?.route" [ngClass]="getActionColor(item.id)" class="flex w-full m-2 rounded-2xl py-2 px-0.5 cursor-pointer hover:opacity-90 transition-opacity">
-    <span
-      [ngClass]="getIconColor(item.id)"
-      class="mr-3 flex items-center justify-center rounded-full h-8 w-8"
+    <a 
+      [routerLink]="item?.route" 
+      [queryParams]="item?.queryParams || {}"
+      [ngClass]="getActionColor(item.color)" 
+      class="quick-action-btn group relative flex w-full items-center rounded-xl py-3 px-4 cursor-pointer text-white transition-all duration-300 ease-in-out hover:scale-[1.02] hover:shadow-xl hover:-translate-y-0.5"
     >
-      <ng-icon
-        *ngIf="item?.icon"
-        [name]="item?.icon"
-        class="w-5 h-5 flex items-center justify-center flex-shrink-0"
+      <span
+        [ngClass]="getIconColor(item.color)"
+        class="mr-3 flex items-center justify-center rounded-full h-10 w-10 flex-shrink-0 transition-all duration-300 group-hover:scale-110"
       >
-      </ng-icon>
-    </span>
+        <ng-icon
+          *ngIf="item?.icon"
+          [name]="item?.icon"
+          class="w-5 h-5 flex items-center justify-center"
+        >
+        </ng-icon>
+      </span>
 
-    <p class="font-semibold">{{ item?.title }}</p>
-  </a>
+      <p class="font-semibold text-sm flex-1">{{ item?.title }}</p>
 
+      @if(getBadgeCount(item) !== null) {
+        <span class="badge-notification ml-2 flex items-center justify-center min-w-[24px] h-6 px-2 rounded-full bg-white text-amber-600 text-xs font-bold animate-pulse">
+          {{ getBadgeCount(item) }}
+        </span>
+      }
+    </a>
   }
 </div>

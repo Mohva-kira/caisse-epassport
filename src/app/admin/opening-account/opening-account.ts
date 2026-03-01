@@ -572,7 +572,7 @@ export class OpeningAccount {
 
 
   
-  onActionAdmin(e: {action: string; item: any}){
+  onActionAdmin(e: {actionId: string; row: any}){
 
   }
 

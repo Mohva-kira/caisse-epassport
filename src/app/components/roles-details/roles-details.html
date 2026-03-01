@@ -1,0 +1,136 @@
+<div class="roles-details-container">
+  <!-- En-tête du modal -->
+  <div class="modal-header">
+    <h2 class="modal-title">Détails du rôle</h2>
+    <button
+      (click)="onClose()"
+      class="close-button"
+      type="button"
+      aria-label="Fermer"
+    >
+      <ng-icon name="heroXMark" class="w-5 h-5"></ng-icon>
+    </button>
+  </div>
+
+  <!-- Informations du rôle -->
+  <div class="role-info-section" *ngIf="selectedRole">
+    <div class="role-info-card">
+      <div class="role-info-item">
+        <span class="role-info-label">Nom du rôle:</span>
+        <span class="role-info-value">{{ selectedRole.name }}</span>
+      </div>
+      <div class="role-info-item" *ngIf="selectedRole.description">
+        <span class="role-info-label">Description:</span>
+        <span class="role-info-value">{{ selectedRole.description }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="modal-content">
+    <!-- État de chargement initial -->
+    <div *ngIf="isLoading" class="loading-state">
+      <div class="spinner"></div>
+      <p class="loading-text">Chargement des menus...</p>
+    </div>
+
+    <!-- Grille des deux colonnes -->
+    <div *ngIf="!isLoading" class="menus-grid">
+      <!-- Colonne gauche : Menus disponibles -->
+      <div class="menu-column">
+        <div class="column-header">
+          <h3 class="column-title">Menus disponibles</h3>
+          <span class="menu-count">{{ allMenus.length }}</span>
+        </div>
+        <div class="menu-list">
+          <div
+            *ngFor="let menu of allMenus"
+            class="menu-item"
+            (click)="grantMenu(menu)"
+          >
+            <div class="menu-content">
+              <div class="menu-info">
+                <span class="menu-name">{{ menu.label || menu.name }}</span>
+                <span class="menu-route" *ngIf="menu.route">{{ menu.route }}</span>
+              </div>
+              <button
+                class="action-button add-button"
+                type="button"
+                (click)="grantMenu(menu); $event.stopPropagation()"
+                [disabled]="isSaving"
+                aria-label="Ajouter le menu"
+              >
+                <ng-icon name="heroPlus" class="w-4 h-4"></ng-icon>
+                <span>Ajouter</span>
+              </button>
+            </div>
+          </div>
+          <div *ngIf="allMenus.length === 0" class="empty-state">
+            <p class="empty-text">Aucun menu disponible</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne droite : Menus assignés -->
+      <div class="menu-column">
+        <div class="column-header">
+          <h3 class="column-title">Menus assignés</h3>
+          <span class="menu-count">{{ grantedMenus.length }}</span>
+        </div>
+        <div class="menu-list">
+          <div
+            *ngFor="let menu of grantedMenus"
+            class="menu-item granted"
+            (click)="revokeMenu(menu)"
+          >
+            <div class="menu-content">
+              <div class="menu-info">
+                <span class="menu-name">{{ menu.label || menu.name }}</span>
+                <span class="menu-route" *ngIf="menu.route">{{ menu.route }}</span>
+              </div>
+              <button
+                class="action-button remove-button"
+                type="button"
+                (click)="revokeMenu(menu); $event.stopPropagation()"
+                [disabled]="isSaving"
+                aria-label="Retirer le menu"
+              >
+                <ng-icon name="heroXMark" class="w-4 h-4"></ng-icon>
+                <span>Retirer</span>
+              </button>
+            </div>
+          </div>
+          <div *ngIf="grantedMenus.length === 0" class="empty-state">
+            <p class="empty-text">Aucun menu assigné</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pied de page avec boutons d'action -->
+  <div class="modal-footer">
+    <button
+      (click)="onCancel()"
+      type="button"
+      class="footer-button cancel-button"
+      [disabled]="isSaving"
+    >
+      Annuler
+    </button>
+    <button
+      (click)="addMenuToRole()"
+      type="button"
+      class="footer-button save-button"
+      [disabled]="isSaving || grantedMenus.length === 0"
+    >
+      <ng-icon
+        *ngIf="isSaving"
+        name="heroCheckCircle"
+        class="w-4 h-4 animate-spin"
+      ></ng-icon>
+      <span *ngIf="!isSaving">Enregistrer</span>
+      <span *ngIf="isSaving">Enregistrement...</span>
+    </button>
+  </div>
+</div>

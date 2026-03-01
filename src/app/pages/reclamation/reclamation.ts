@@ -201,20 +201,20 @@ export class Reclamation {
     this.showConfirm = false;
   }
 
-  onAction(e: any) {
+  onAction(e: { actionId: string; row: any }) {
     console.log('Action received:', e);
-    if(e.action === 'view') { 
+    if(e.actionId === 'view') { 
       // Afficher les détails de la réclamation
-      this.selectedReclamation = e.item;
+      this.selectedReclamation = e.row;
       // Vous pouvez ouvrir un modal de visualisation ici
-      this.toastService.show('Visualisation de la réclamation: ' + e.item.refId, 'info');
+      this.toastService.show('Visualisation de la réclamation: ' + e.row.refId, 'info');
     }
-    if(e.action === 'edit') { 
-      this.selectedReclamation = e.item; 
-      this.openDialog('edit', e.item) 
+    if(e.actionId === 'edit') { 
+      this.selectedReclamation = e.row; 
+      this.openDialog('edit', e.row) 
     }
-    if (e.action === 'delete') { 
-      this.selectedReclamation = e.item; 
+    if (e.actionId === 'delete') { 
+      this.selectedReclamation = e.row; 
       this.showConfirm = true;
     }
   }

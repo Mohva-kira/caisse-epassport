@@ -260,15 +260,15 @@ export class Quartiers {
     this.cdr.detectChanges();
   }
 
-  onAction(event: { action: string; item: any }): void {
+  onAction(event: { actionId: string; row: any }): void {
     console.log('Action', event);
-    if (event.action === 'edit') {
-      this.selectedQuartier = event.item;
+    if (event.actionId === 'edit') {
+      this.selectedQuartier = event.row;
       this.loadCommunes(); // Recharger les communes avant d'ouvrir le dialog
-      this.openDialog('edit', event.item);
-    } else if (event.action === 'delete') {
+      this.openDialog('edit', event.row);
+    } else if (event.actionId === 'delete') {
       this.showConfirm = true;
-      this.selectedQuartier = event.item;
+      this.selectedQuartier = event.row;
     }
   }
 }

@@ -24,14 +24,14 @@ export class RolesService {
   constructor( private http: HttpClient ) { }
 
   getRoles(): Observable<any> {
-    return this.http.get<any>(`${this.api_url}roles/get-roles`, { headers: this.header } ).pipe(
+      return this.http.get<any>(`${this.api_url}auth/role/get-all`, { headers: this.header } ).pipe(
       map((response: any) => response),
       catchError(this.handleError)
     );
   }
 
   createRole(data: any): Observable<any> {
-    return this.http.post<any>(`${this.api_url}roles/create-role`, data, { headers: this.header } ).pipe(
+    return this.http.post<any>(`${this.api_url}auth/role/create`, data, { headers: this.header } ).pipe(
       map((response: any) => {
         return response; // return response from API
       }),
@@ -39,35 +39,37 @@ export class RolesService {
     );
   }
   updateRole(data: any): Observable<any> {
-    return this.http.post<any>(`${this.api_url}roles/update-role`, data, { headers: this.header } ).pipe(
+    return this.http.post<any>(`${this.api_url}auth/role/update`, data, { headers: this.header } ).pipe(
       map((response: any) => {
         return response; // return response from API
       }),
       catchError(this.handleError)
     );
   }
+
+  addMenuToRole(data: any): Observable<any> {
+    return this.http.post<any>(`${this.api_url}gestion/menu/add-menu-to-role`, data, { headers: this.header } ).pipe(
+      map((response: any) => response),
+      catchError(this.handleError)
+    );
+  }
+
+  getMenusByRole(roleId: number): Observable<any> {
+    return this.http.post<any>(`${this.api_url}gestion/menu/get-by-role/${roleId}`, {id: roleId}, { headers: this.header } ).pipe(
+      map((response: any) => response),
+      catchError(this.handleError)
+    );
+  }
+
   deleteRole(data: any): Observable<any> {
-    return this.http.post<any>(`${this.api_url}roles/delete-role`, data, { headers: this.header } ).pipe(
-      map((response: any) => {
-        return response; // return response from API
-      }),
+    return this.http.post<any>(`${this.api_url}auth/role/activate-or-disable  `, data, { headers: this.header } ).pipe(
+      map((response: any) => response),
       catchError(this.handleError)
     );
   }
-  private handleError(error: any) {
-    console.error('An error occurred:', error);
-    // Vérifier l'expiration du token AVANT de créer une nouvelle erreur
-    isTokenExpiredPayload(error.error || error);
-    
-    // Préserver les informations de l'erreur HTTP dans le message
-    const errorMessage = error?.error?.message || error?.message || "Une erreur c'est produite, veuillez réessayer plus tard.";
-    return throwError(() => {
-      const err = new Error(errorMessage);
-      // Attacher l'erreur HTTP originale pour référence
-      (err as any).error = error.error;
-      (err as any).status = error.status;
-      return err;
-    });
+
+  private handleError(error: HttpErrorResponse) {
+    return throwError(() => new Error(error.error.message));
   }
 }
 

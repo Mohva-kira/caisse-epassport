@@ -244,14 +244,14 @@ export class Pays {
     this.cdr.detectChanges();
   }
 
-  onAction(event: { action: string; item: any }): void {
+  onAction(event: { actionId: string; row: any }): void {
     console.log('Action', event);
-    if (event.action === 'edit') {
-      this.selectedPays = event.item;
-      this.openDialog('edit', event.item);
-    } else if (event.action === 'delete') {
+    if (event.actionId === 'edit') {
+      this.selectedPays = event.row;
+      this.openDialog('edit', event.row);
+    } else if (event.actionId === 'delete') {
       this.showConfirm = true;
-      this.selectedPays = event.item;
+      this.selectedPays = event.row;
     }
   }
 }

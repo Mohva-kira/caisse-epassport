@@ -1,0 +1,122 @@
+<div class="max-h-screen h-full bg-white p-6 overflow-y-auto">
+  <!-- En-tête avec titre et bouton fermer -->
+  <div class="mb-6 flex justify-between items-center">
+    <h2 class="text-2xl font-bold text-gray-800">Confirmation d'annulation</h2>
+    <button 
+      (click)="onCancel()" 
+      class="text-gray-500 hover:text-gray-700 cursor-pointer transition-colors"
+      [disabled]="isConfirming"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Message d'avertissement -->
+  <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded">
+    <div class="flex items-center">
+      <svg class="w-5 h-5 text-red-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+      </svg>
+      <p class="text-red-700 font-semibold">Êtes-vous sûr de vouloir annuler ce voucher ?</p>
+    </div>
+    <p class="text-red-600 text-sm mt-2">Cette action est irréversible.</p>
+  </div>
+
+  <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-lg p-8">
+    <!-- Informations du Voucher -->
+    <div class="mb-6 border border-gray-300 rounded-lg">
+      <div class="bg-orange-500 text-white px-4 py-2 font-semibold">
+        Informations du Voucher
+      </div>
+      <div class="p-4 space-y-2">
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="text-gray-700 font-medium">Code Voucher :</span>
+          <span class="text-black font-mono font-semibold text-lg">{{ voucher?.code || voucher?.reference || 'N/A' }}</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="text-gray-700 font-medium">Référence :</span>
+          <span class="text-black font-mono">{{ voucher?.reference || voucher?.code || 'N/A' }}</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="text-gray-700 font-medium">Type de Passport :</span>
+          <span class="text-black">{{ getTypePassportLabel(voucher?.param_agent?.type_passport?.name || voucher?.typePassport?.name) }} 
+            <span class="text-gray-500">({{ voucher?.param_agent?.type_passport?.name || voucher?.typePassport?.name || 'N/A' }})</span>
+          </span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="text-gray-700 font-medium">Type de Voucher :</span>
+          <span class="text-black">{{ getTypeVoucherLabel(voucher?.param_agent?.type_voucher?.name || voucher?.typeVoucher?.name) }} 
+            <span class="text-gray-500">({{ voucher?.param_agent?.type_voucher?.name || voucher?.typeVoucher?.name || 'N/A' }})</span>
+          </span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="text-gray-700 font-medium">Montant :</span>
+          <span class="text-black font-semibold">{{ formatAmount(voucher?.param_agent?.price || voucher?.amount) }} XOF</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="text-gray-700 font-medium">Frais :</span>
+          <span class="text-black">{{ formatAmount(voucher?.param_agent?.fee || voucher?.fee || 0) }} XOF</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="text-gray-700 font-medium">Statut :</span>
+          <span [ngClass]="getStatusClass(voucher?.status)" class="font-semibold">
+            {{ getStatusLabel(voucher?.status) }}
+          </span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-200" *ngIf="voucher?.expiry">
+          <span class="text-gray-700 font-medium">Date d'expiration :</span>
+          <span class="text-black">{{ formatDate(voucher?.expiry) }}</span>
+        </div>
+        <div class="flex justify-between items-center py-2">
+          <span class="text-gray-700 font-medium">Date de création :</span>
+          <span class="text-black">{{ formatDate(voucher?.createdAt) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Informations du Bénéficiaire -->
+    <div class="mb-6 border border-gray-300 rounded-lg">
+      <div class="bg-orange-500 text-white px-4 py-2 font-semibold">
+        Informations du Bénéficiaire
+      </div>
+      <div class="p-4 space-y-2">
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="text-gray-700 font-medium">Nom :</span>
+          <span class="text-black">{{ voucher?.beneficiary_lastname || voucher?.beneficiaryLastname || 'N/A' }}</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="text-gray-700 font-medium">Prénom :</span>
+          <span class="text-black">{{ voucher?.beneficiary_firstname || voucher?.beneficiaryFirtname || 'N/A' }}</span>
+        </div>
+        <div class="flex justify-between items-center py-2">
+          <span class="text-gray-700 font-medium">Téléphone :</span>
+          <span class="text-black">{{ voucher?.beneficiary_phone || voucher?.beneficiaryPhone || 'N/A' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boutons d'action -->
+    <div class="flex justify-end gap-4 mt-6">
+      <button
+        (click)="onCancel()"
+        [disabled]="isConfirming"
+        class="px-6 py-3 bg-gray-200 hover:bg-gray-300 disabled:bg-gray-100 disabled:cursor-not-allowed text-gray-700 rounded-lg transition-colors font-semibold shadow-md hover:shadow-lg"
+      >
+        Annuler
+      </button>
+      <button
+        (click)="onConfirm()"
+        [disabled]="isConfirming"
+        class="px-6 py-3 bg-red-600 hover:bg-red-700 disabled:bg-red-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors font-semibold shadow-md hover:shadow-lg flex items-center gap-2"
+      >
+        <svg *ngIf="isConfirming" class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        {{ isConfirming ? 'Annulation en cours...' : 'Confirmer l\'annulation' }}
+      </button>
+    </div>
+  </div>
+</div>

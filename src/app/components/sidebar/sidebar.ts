@@ -13,6 +13,8 @@ import {
   heroArrowUpOnSquare,
   heroBanknotes,
   heroChartBarSquare,
+  heroChevronDown,
+  heroChevronRight,
   heroCog6Tooth,
   heroCog8Tooth,
   heroCreditCard,
@@ -32,13 +34,15 @@ import {
   
 } from '@ng-icons/heroicons/outline';
 import { ServicesService } from '../../services/services-service';
+import { MenusService } from '../../admin/menus/menus-service';
 
 interface MenuItem {
-  id: string;
+  id: string | number;
   label: string;
   route?: string;
   icon?: string;
   children?: MenuItem[];
+  activate?: boolean;
 }
 
 @Component({
@@ -66,11 +70,8 @@ interface MenuItem {
       heroMapPin,
       heroDocumentText,
       heroIdentification,
-      
-   
-      
-      
-
+      heroChevronDown,
+      heroChevronRight,
     }),
   ],
   templateUrl: './sidebar.html',
@@ -85,7 +86,8 @@ export class Sidebar implements OnInit {
     private sanitizer: DomSanitizer,
     private router: Router,
     private cdr: ChangeDetectorRef,
-    private servicesService: ServicesService
+    private servicesService: ServicesService,
+    private menusService: MenusService
   ) {
     // Écouter les changements de route
     this.router.events
@@ -101,22 +103,54 @@ export class Sidebar implements OnInit {
   svg(raw: string): SafeHtml {
     return this.sanitizer.bypassSecurityTrustHtml(raw.trim());
   }
-  openItems: Set<number> = new Set();
+  openItems: Set<string | number> = new Set();
 
   menu: MenuItem[] = []; // rempli dans ngOnInit
 
   user: any = currentUser();
-  private openIds = new Set<string>(['operations']);
+  private openIds = new Set<string | number>(['operations']);
 
   ngOnInit(): void {
-    this.menu = this.user?.role.name === 'ADMIN' ? adminMenu : menusData;
+    // this.menu = this.user?.role.name === 'ADMIN' ? adminMenu : menusData;
     this.currentRoute = this.router.url;
 
-
+    this.getMenus();
     // Ouvrir automatiquement les éléments parents qui ont un enfant actif
     this.openActiveParents();
     
     console.log('menu', this.menu);
+  }
+
+  getMenus() {
+    this.menusService.getMenusByRole(this.user?.role?.id).subscribe({
+      next: (response) => {
+        console.log('menus', response);
+        // Filtrer les éléments activés et leurs enfants
+        const filteredData = this.filterActivatedMenus(response.data);
+        this.menu = this.reorderMenu(filteredData);
+        console.log('menu', this.menu);
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Erreur lors de la récupération des menus:', error);
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  // Filtre les menus activés et leurs enfants activés
+  filterActivatedMenus(menus: MenuItem[]): MenuItem[] {
+    return menus
+      .filter(menu => menu.activate !== false)
+      .map(menu => {
+        // Si le menu a des enfants, filtrer récursivement les enfants activés
+        const filteredChildren = menu.children ? this.filterActivatedMenus(menu.children) : undefined;
+        return {
+          ...menu,
+          // Préserver la propriété children : tableau vide si tous les enfants sont filtrés, undefined si pas d'enfants à l'origine
+          children: menu.children ? filteredChildren : undefined
+        };
+      });
   }
 
   // Ouvre automatiquement les éléments parents qui ont un enfant actif
@@ -124,7 +158,7 @@ export class Sidebar implements OnInit {
     const checkAndOpen = (items: MenuItem[]): void => {
       items.forEach(item => {
         if (this.hasActiveChild(item)) {
-          this.openItems.add(Number(item.id));
+          this.openItems.add(item.id);
           if (item.children) {
             checkAndOpen(item.children);
           }
@@ -176,12 +210,13 @@ export class Sidebar implements OnInit {
       default:
         return 'heroHome'; // Icône par défaut au lieu de chaîne vide
     }
-  }
-  getMenuIcons(id: string): string {
-    console.log('id', id);
+  } 
+
+  getMenuIcons(icon: string): string {
+    console.log('icon', icon);
     
     // Recherche récursive dans le menu pour trouver l'élément correspondant à l'ID
-    switch (id.toLowerCase()) {
+    switch (icon.toLowerCase()) {
       case 'dashboard':
       case 'tableau de bord':
         return 'heroHome';
@@ -197,11 +232,8 @@ export class Sidebar implements OnInit {
         return 'heroArrowUpOnSquare';
       case 'pay':
         return 'heroBanknotes';
-
-    
       case 'client':
         return 'heroUserGroup';
-
       case 'gestion-services':
         return 'heroSquares2x2';
       case 'gestion-frais':
@@ -218,11 +250,10 @@ export class Sidebar implements OnInit {
         return 'heroDocumentText';
       case 'facture/electricite':
         return 'heroDocumentCurrencyEuro';
-        
       case 'facture/epassport':
         return 'heroTicket';
-      case 'operations/achat-credit':
-        return 'heroDevicePhoneMobile';
+      case 'epassport':
+        return 'heroTicket';
       case 'operations/achat-credit':
         return 'heroDevicePhoneMobile';
       case 'operations/paiement/epassport':
@@ -252,31 +283,119 @@ export class Sidebar implements OnInit {
         return 'heroIdentification';
       case 'type-documents':
         return 'heroDocumentText';
-        case 'reseau':
-          return 'heroMapPin';
+      case 'reseau':
+        return 'heroMapPin';
+      case 'pays':
+        return 'heroMapPin';
+      case 'currency':
+        return 'heroDocumentCurrencyEuro';
+      case 'agences':
+        return 'heroMapPin';
+      case 'agents':
+        return 'heroUserGroup';
+      case 'type-passport':
+        return 'heroIdentification';
+      case 'type-voucher':
+        return 'heroTicket';
+      case 'param-agent-service':
+        return 'heroCog6Tooth';
+      case 'menus':
+        return 'heroSquares2x2';
       default:
         return 'heroHome'; // Icône par défaut au lieu de chaîne vide
     }
-
-    // Appel de la fonction de recherche avec le menu principal
   }
 
-  isOpen(id: any): boolean {
+  isOpen(id: string | number): boolean {
     return this.openItems.has(id);
   }
 
+  // Trouve un élément de menu par son ID
+  findMenuItemById(id: string | number, items: MenuItem[]): MenuItem | null {
+    for (const item of items) {
+      if (item.id === id) return item;
+      if (item.children) {
+        const found = this.findMenuItemById(id, item.children);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  // Vérifie si un élément a des enfants
+  hasChildren(id: string | number): boolean {
+    const item = this.findMenuItemById(id, this.menu);
+    if (!item) return false;
+    return item.children ? item.children.length > 0 : false;
+  }
+
   // Ouvre ou ferme un élément
-  toggleItem(id: any): void {
-    if (this.openItems.has(id)) {
-      this.openItems.delete(id);
+  toggleItem(id: string | number, event?: Event): void {
+    const item = this.findMenuItemById(id, this.menu);
+    
+    if (!item) return;
+    
+    // Si l'élément a des enfants, ouvrir/fermer le menu sans naviguer
+    if (item.children && item.children.length > 0) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      if (this.openItems.has(id)) {
+        this.openItems.delete(id);
+      } else {
+        this.openItems.add(id);
+      }
     } else {
-      this.openItems.add(id);
+      // Si l'élément n'a pas d'enfants, naviguer vers la route
+      if (item.route && item.route !== '#') {
+        this.router.navigate([item.route]);
+      }
     }
   }
 
+  reorderMenu(menu: MenuItem[]): MenuItem[] {
+    const desiredOrder = [
+      'Tableau de bord',
+      'dashboard',
+      'Dashboard',
+      'Epassport_agent',
+      'Gestion des réseaux',
+      'Transactions',
+      'Utilisateurs',
+      'users',
+      'utilisateurs',
+      'Paramètres',
+      'paramètres',
+      'settings',
+      'vouchers',
+      'partenaire',
+      'partenaires',
+      'personnalisateurs',
+      'personnalisateurs & centres',
+      'gestion-services',
+    ];
+    // Créer une copie du tableau pour éviter de modifier l'original
+    // et préserver la structure complète des enfants
+    return [...menu].sort((a, b) => {
+      const indexA = desiredOrder.indexOf(a.label);
+      const indexB = desiredOrder.indexOf(b.label);
+      // Si les deux sont dans l'ordre désiré, trier selon l'ordre
+      if (indexA !== -1 && indexB !== -1) {
+        return indexA - indexB;
+      }
+      // Si seulement A est dans l'ordre, A vient en premier
+      if (indexA !== -1) return -1;
+      // Si seulement B est dans l'ordre, B vient en premier
+      if (indexB !== -1) return 1;
+      // Sinon, conserver l'ordre original
+      return 0;
+    });
+  }
+
   // Retourne l'icône du menu en fonction de son état (ouvert/fermé)
-  getMenuToggleIcon(id: any): string {
-    return this.isOpen(id) ? 'chevron-down' : 'chevron-right';
+  getMenuToggleIcon(id: string | number): string {
+    return this.isOpen(id) ? 'heroChevronDown' : 'heroChevronRight';
   }
 
   toggle(item: MenuItem) {

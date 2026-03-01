@@ -38,6 +38,7 @@ export class DetailEpassport {
     this.debitAccount = this.operation?.debit_account;
 
     console.log('Données du voucher:', this.voucher);
+    console.log('Données de l\'opération:', this.operation?.status);
   }
 
   ngAfterViewInit() {
@@ -160,6 +161,17 @@ export class DetailEpassport {
       varDirection = 'ltr';
     }
 
+    if(this.operation?.status === 'NOT_GENERATED'){
+      this.toastService.show('Voucher non généré, veuillez regénérer le voucher', 'info');
+      this.regenererVoucher();
+      return;
+    }
+
+    if(this.operation?.status === 'CONFIRMED'){
+      this.toastService.show('Reimpression du voucher en cours...', 'info');
+      this.confirmAndPrint(this.operation?.payment_reference);
+      return;
+    }
     const dialogRef = this.dialog.open(PaymentReferenceModal, {
       width: '560px',
       maxWidth: '90vw',
@@ -208,6 +220,22 @@ export class DetailEpassport {
         console.error('Erreur lors de la confirmation et de l\'impression:', err);
         const errorMessage = err?.error?.message || err?.message || 'Une erreur est survenue lors de la confirmation';
         this.toastService.show('Erreur : ' + errorMessage, 'error');
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  regenererVoucher(): void {
+    this.isConfirming = true;
+    this.cdr.detectChanges();
+    this.epassportService.regenerer_epassport_voucher({
+      voucher_id: this.operation.id,
+      agent_id: this.epassportService.user?.agent?.id
+    }).subscribe({
+      next: (res) => {
+        this.isConfirming = false;
+        console.log('Voucher epassport régénéré:', res.data);
+        this.toastService.show('Voucher régénéré avec succès !', 'success');
         this.cdr.detectChanges();
       }
     });

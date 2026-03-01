@@ -36,8 +36,7 @@ export class UsersServices {
   }
 
   getUsers(data: any) {
-    return this.http.post<any>(`${this.api_url}user/get-users`, 
-      data,
+    return this.http.get<any>(`${this.api_url}auth/get-admins`, 
       { headers: this.header }
     ).pipe(
         map((response: any) => {

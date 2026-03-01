@@ -49,7 +49,9 @@
       "children": [
         { "id": "type-passport", "label": "Types de passeport", "route": "/admin/parametres/type-passport" },
         { "id": "type-voucher", "label": "Types de vouchers", "route": "/admin/parametres/type-voucher" },
-        { "id": "param-agent-service", "label": "Paramètres de l'agent", "route": "/admin/parametres/param-agent-service" }
+        { "id": "param-agent-service", "label": "Paramètres de l'agent", "route": "/admin/parametres/param-agent-service" },
+        { "id": "menus", "label": "Menus", "route": "/admin/parametres/menus" },
+        { "id": "roles", "label": "Rôles", "route": "/admin/parametres/roles" }
       ]
     }
   ]

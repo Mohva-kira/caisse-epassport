@@ -1,0 +1,25 @@
+<div *ngIf="isOpen" class="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
+    <div class="bg-white rounded-lg shadow-lg w-full max-w-md p-6">
+      <div class="flex items-center mb-4">
+        <span *ngIf="icon" [innerHTML]="icon" class="mr-2"></span>
+        <h2 class="text-lg font-bold">{{ title }}</h2>
+      </div>
+      <p class="mb-6 text-gray-700">{{ message }}</p>
+      <div class="flex justify-end gap-2">
+        <button
+          class="px-4 py-2 rounded bg-gray-200 text-gray-700 hover:bg-gray-300"
+          (click)="onCancel()"
+          type="button">
+          {{ cancelText || 'Annuler' }}
+        </button>
+        <button
+        class="px-4 py-2 rounded text-white"
+        [ngClass]="!disabled ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'"
+        (click)="onConfirm()"
+      
+        type="button">
+        {{ actionText || (!disabled ? 'Activer' : 'Bloquer') }}
+      </button>
+      </div>
+    </div>
+  </div>

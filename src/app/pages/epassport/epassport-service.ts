@@ -43,7 +43,42 @@ export class EpassportService {
       );
     }
 
+    voucher_to_cancel(data: any): Observable<any> {
+      return this.http.post<any>(`${this.api_url}gestion/voucher-to-cancel/submit-to-cancel`,
+        data,
+        { headers: this.header }
+      ).pipe(
+        map((response: any) => {
+          return response; // return response from API
+        }),
+        catchError(this.handleError)
+      );
+    }
 
+    voucher_to_cancel_confirm(data: any): Observable<any> {
+      return this.http.post<any>(`${this.api_url}gestion/voucher-to-cancel/validate-cancel-submit`,
+        data,
+        { headers: this.header }
+      ).pipe(
+        map((response: any) => {
+          return response; // return response from API
+        }),
+        catchError(this.handleError)
+      );
+    }
+
+    regenerer_epassport_voucher(data: any): Observable<any> {
+      return this.http.post<any>(`${this.api_url}gestion/voucher/regenerate`,
+        data,
+        { headers: this.header }
+      ).pipe(
+        map((response: any) => {
+          return response; // return response from API
+        }),
+        catchError(this.handleError)
+
+      );
+    }
 
     get_vouchers_by_page(data: any): Observable<any> {
       return this.http.post<any>(`${this.api_url}gestion/voucher/get-by-page`,
@@ -71,6 +106,14 @@ export class EpassportService {
 
     get_params_by_agent(agent_id: any): Observable<any> {
       return this.http.get<any>(`${this.api_url}gestion/param-agent/get-params-by-agent/${agent_id}`, { headers: this.header });
+    }
+
+    get_vouchers_to_cancel(data: { page: number; size: number; status?: string }): Observable<any> {
+      return this.http.post<any>(`${this.api_url}gestion/voucher-to-cancel/get-vouchers-to-cancel`, data, { headers: this.header })
+        .pipe(
+          map((response: any) => response),
+          catchError(this.handleError)
+        );
     }
 
 

@@ -1,5 +1,6 @@
 
 import { ChangeDetectorRef, Component } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Table, TableAction, TableColumn, TableFilter, TablePagination } from '../../components/table/table';
 import { AllFieldsFormComponent } from '../../components/form-dialog/form-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
@@ -23,7 +24,7 @@ import { ServiceServicesList } from '../services/service-services-list';
 import { OperationDetail } from '../../components/operation-detail/operation-detail';
 import { DetailEpassport } from '../../components/detail-epassport/detail-epassport';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { ionArrowUpRightBoxOutline, ionRefreshOutline, ionSearchOutline } from '@ng-icons/ionicons';
+import { ionArrowUpRightBoxOutline, ionRefreshOutline, ionSearchOutline, ionEye } from '@ng-icons/ionicons';
 import { resetFilter } from '../../utils/indes';
 import { exportData, generateReceipt } from '../../utils/indes';
 import { isTokenExpiredPayload } from '../../auth-guard';
@@ -32,15 +33,25 @@ import { TabsModal } from '../../components/tabs-modal/tabs-modal';
 import { Observable, throwError, firstValueFrom } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
 import { PaymentReferenceModal } from '../../components/payment-reference-modal/payment-reference-modal';
+import { ActivateModal } from '../../components/activate-modal/activate-modal';
+import { CancelVoucherConfirmationModal } from '../../components/cancel-voucher-confirmation-modal/cancel-voucher-confirmation-modal';
+import { AdminCancelConfirmationModal } from '../../components/admin-cancel-confirmation-modal/admin-cancel-confirmation-modal';
 
 @Component({
   selector: 'app-epassport',
   imports: [
-  
     Table,
-      RecapitulatifModal, AuthModal, SuccessModal, DatePipe, Error, Skeleton, CommonModule, ModalSkeleton, AdminTable,
-      NgIconComponent,
-    ],
+    RecapitulatifModal,
+    AuthModal,
+    SuccessModal,
+    DatePipe,
+    Error,
+    Skeleton,
+    CommonModule,
+    ModalSkeleton,
+    AdminTable,
+    NgIconComponent,
+  ],
     providers: provideIcons({ionRefreshOutline, ionSearchOutline, ionArrowUpRightBoxOutline}),
   templateUrl: './epassport.html',
   styleUrl: './epassport.css',
@@ -52,7 +63,9 @@ export class Epassport {
     private depotService: DepotServices,
     private services_service: ServiceServicesList,
     private toastService: ToastService,
-    private epassport: EpassportService
+    private epassport: EpassportService,
+    private route: ActivatedRoute,
+    private router: Router
   ) {}
   fields: any = epassportFields;
   step: number = 0;
@@ -93,8 +106,37 @@ fetchPagination: TablePagination = { page: 0, pageSize: 10, total: 0 };
 actions: TableAction[] = [
   { id: 'voir', label: 'Voir', icon: 'view' },
   { id: 'imprimer', label: 'Imprimer', icon: 'print' },
+  { id: 'regenerer', label: 'Regénérer', icon: 'regenerate' },
+  { id: 'cancel', label: 'Annuler', icon: 'heroXMark' },
   // { id: 'suppr', label: 'Suppr', icon: 'delete', confirm: true }
 ];
+
+get adminActions(): TableAction[] {
+  if (this.isAdmin) {
+    // Pour l'admin, exclure 'cancel' et inclure 'confirm-cancel'
+    return this.actions.filter(a => a.id !== 'cancel').concat([
+      { id: 'confirm-cancel', label: 'Confirmer l\'annulation', icon: 'heroCheckCircle' }
+    ]);
+  }
+  return this.actions;
+}
+
+get pendingVoucherIdsSet(): Set<number> {
+  const ids = new Set<number>();
+  this.pendingCancellationVouchers.forEach(v => {
+    // Essayer différentes structures de données possibles
+    const id = v.voucher?.id || v.voucher_id || v.id || v.voucher?.voucher_id;
+    if (id != null && id !== undefined) {
+      // Convertir en nombre pour être sûr
+      const numId = Number(id);
+      if (!isNaN(numId)) {
+        ids.add(numId);
+      }
+    }
+  });
+  console.log('Pending voucher IDs:', Array.from(ids));
+  return ids;
+}
 isError: boolean = false;
 errorMessage: string = '';
 pageSize=10;
@@ -123,6 +165,9 @@ apiUrl: string = apiurl;
   epassportVoucher: any = null;
   reference: string | null = null;
   filterAmount: number = 0;
+  pendingCancellationCount: number = 0;
+  pendingCancellationVouchers: any[] = [];
+  showPendingOnly: boolean = false;
   
   // Sauvegarde des données entre étapes
   stepData: any = {
@@ -197,10 +242,25 @@ apiUrl: string = apiurl;
     this.epassport.get_vouchers_by_page({ page: this.fetchPagination.page, size: this.fetchPagination.pageSize, agent_id: this.user?.agent?.id ?? null }).subscribe({
       next: (response) => {
         console.log('Vouchers récupérés avec succès:', response);
-        this.data = response.data.items || [];
-        this.pagination.total = response.data?.length;
+        let vouchers = response.data.items || [];
+        
+        // Appliquer le filtre si showPendingOnly est activé
+        if (this.showPendingOnly && this.isAdmin && this.pendingCancellationVouchers.length > 0) {
+          const pendingIds = new Set(
+            this.pendingCancellationVouchers.map(v => 
+              v.voucher?.id || v.voucher_id || v.id || v.voucher?.voucher_id
+            ).filter(id => id != null)
+          );
+          vouchers = vouchers.filter((v: any) => pendingIds.has(v.id));
+        }
+        
+        this.data = vouchers;
+        this.pagination.total = this.showPendingOnly ? vouchers.length : (response.data?.length || vouchers.length);
         this.isLoading = false;
         this.isError = false;
+        if (this.isAdmin) {
+          this.loadPendingCancellationCount();
+        }
         this.cdr.detectChanges();
       },
     });
@@ -212,9 +272,52 @@ apiUrl: string = apiurl;
   
   }
   ngOnInit() {
-
     console.log('Current user:', this.user);
-    this.loadData();
+    
+    // Vérifier les query params pour le filtrage automatique
+    const statusParam = this.route.snapshot.queryParams['status'];
+    if (statusParam === 'WAITING' && this.isAdmin) {
+      // Activer le filtre pour les vouchers en attente
+      this.showPendingOnly = true;
+      // Charger d'abord les vouchers en attente pour pouvoir filtrer
+      this.loadPendingCancellationCount(() => {
+        this.loadData();
+      });
+    } else {
+      this.loadData();
+      this.loadPendingCancellationCount();
+    }
+  }
+
+  loadPendingCancellationCount(callback?: () => void) {
+    if (this.isAdmin) {
+      this.epassport.get_vouchers_to_cancel({ page: 0, size: 10 }).subscribe({
+        next: (response) => {
+          // Stocker la liste complète des vouchers en attente
+          const vouchers = response.data?.items || (Array.isArray(response.data) ? response.data : []);
+          this.pendingCancellationVouchers = vouchers;
+          
+          // Calculer le nombre total
+          this.pendingCancellationCount = response.data?.meta?.totalItems || vouchers.length;
+          this.cdr.detectChanges();
+          
+          // Exécuter le callback si fourni
+          if (callback) {
+            callback();
+          }
+        },
+        error: (err) => {
+          console.error('Erreur lors du chargement du nombre de vouchers en attente:', err);
+          this.pendingCancellationCount = 0;
+          this.pendingCancellationVouchers = [];
+          if (callback) {
+            callback();
+          }
+        }
+      });
+    } else if (callback) {
+      callback();
+    }
   }
 
 
@@ -783,6 +886,14 @@ handleClose(){
     this.isModalLoading = true;
     this.cdr.detectChanges();
 
+    if(this.isAdmin){
+      this.toastService.show('Vous ne pouvez pas confirmer et imprimer un voucher en tant qu\'admin', 'error');
+      this.isModalLoading = false;
+      this.isConfirming = false;
+      this.cdr.detectChanges();
+      return;
+    }
+
     this.epassport.confirm_and_print_epassport_voucher({
       voucher_code: this.operationData.code,
       agent_id: this.user?.agent?.id,
@@ -832,6 +943,216 @@ handleClose(){
       this.confirmAndPrintModal()
       return
     }
+    if (e.actionId === 'regenerer') {
+      // regenerer
+      this.operationData = e.row
+      this.regenererVoucher()
+      return
+    }
+    if (e.actionId === 'cancel' && !this.isAdmin) {
+      // cancel
+      this.operationData = e.row
+      this.openCancelVoucherConfirmationModal(e.row)
+      return
+    }
+    if (e.actionId === 'confirm-cancel' && this.isAdmin) {
+      // confirm-cancel pour admin
+      console.log('Confirm-cancel action triggered for admin');
+      console.log('Row data:', e.row);
+      this.operationData = e.row;
+      console.log('Opening admin cancel confirmation modal...');
+      this.openAdminCancelConfirmationModal(e.row);
+      return;
+    }
+  }
+
+  openCancelVoucherConfirmationModal(voucherData?: any) {
+    const voucher = voucherData || this.operationData;
+    
+    if (!voucher) {
+      console.error('Voucher data is null or undefined');
+      this.toastService.show('Erreur : Données du voucher manquantes', 'error');
+      return;
+    }
+
+    // Mettre à jour operationData pour les autres méthodes qui en dépendent
+    this.operationData = voucher;
+    this.cdr.detectChanges();
+
+    let varDirection: Direction;
+    if (localStorage.getItem('isRtl') === 'true') {
+      varDirection = 'rtl';
+    } else {
+      varDirection = 'ltr';
+    }
+
+    const dialogRef = this.dialog.open(CancelVoucherConfirmationModal, {
+      width: '80vw',
+      maxWidth: '100vw',
+      maxHeight: '90vh',
+      data: {
+        voucher: voucher,
+        operation: voucher
+      },
+      direction: varDirection,
+      autoFocus: false,
+    });
+
+    dialogRef.afterClosed().subscribe((confirmed: boolean) => {
+      if (confirmed) {
+        this.cancelVoucher();
+      }
+    });
+  }
+
+  openAdminCancelConfirmationModal(voucherData?: any) {
+    const voucher = voucherData || this.operationData;
+    
+    console.log('openAdminCancelConfirmationModal called');
+    console.log('Voucher data:', voucher);
+    
+    if (!voucher) {
+      console.error('Voucher data is null or undefined');
+      this.toastService.show('Erreur : Données du voucher manquantes', 'error');
+      return;
+    }
+
+    // Mettre à jour operationData pour les autres méthodes qui en dépendent
+    this.operationData = voucher;
+    this.cdr.detectChanges();
+
+    let varDirection: Direction;
+    if (localStorage.getItem('isRtl') === 'true') {
+      varDirection = 'rtl';
+    } else {
+      varDirection = 'ltr';
+    }
+
+    try {
+      const dialogRef = this.dialog.open(AdminCancelConfirmationModal, {
+        width: '80vw',
+        maxWidth: '100vw',
+        maxHeight: '90vh',
+        data: {
+          voucher: voucher,
+          operation: voucher
+        },
+        direction: varDirection,
+        autoFocus: false,
+      });
+
+      console.log('Modal opened successfully');
+
+      dialogRef.afterClosed().subscribe((confirmed: boolean) => {
+        console.log('Modal closed, confirmed:', confirmed);
+        if (confirmed) {
+          this.confirmCancellation();
+        }
+      });
+    } catch (error) {
+      console.error('Error opening modal:', error);
+      this.toastService.show('Erreur lors de l\'ouverture du modal de confirmation', 'error');
+    }
+  }
+
+  cancelVoucherModal() {
+    this.dialog.open(ActivateModal, {
+      width: '560px',
+      maxWidth: '90vw',
+      data: {
+        operation: this.operationData
+      },
+      direction: 'ltr',
+      autoFocus: false,
+    });
+  }
+
+  cancelVoucherModalClose() {
+    this.dialog.closeAll();
+  }
+
+  cancelVoucher() {
+    this.isModalLoading = true;
+    this.cdr.detectChanges();
+    this.epassport.voucher_to_cancel({
+      voucher_id: this.operationData.id,
+      agent_id: this.user?.agent?.id
+    }).subscribe({
+      next: (res) => {
+        this.isModalLoading = false;
+        this.toastService.show('Voucher annulé avec succès !', 'success');
+        this.loadData();
+        this.loadPendingCancellationCount();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.isModalLoading = false;
+        console.error('Erreur lors de l\'annulation du voucher:', err);
+        const errorMessage = err?.error?.message || err?.message || 'Une erreur est survenue lors de l\'annulation';
+        this.toastService.show('Erreur : ' + errorMessage, 'error');
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  confirmCancellation() {
+    this.isModalLoading = true;
+    this.cdr.detectChanges();
+    
+    // Trouver le voucher dans la liste des vouchers en attente pour obtenir l'ID correct
+    const pendingVoucher = this.pendingCancellationVouchers.find(
+      v => (v.voucher?.id || v.id || v.voucher_id) === this.operationData.id
+    );
+
+    console.log('Pending voucher confirmation:', pendingVoucher);
+    
+    const voucherId =  pendingVoucher?.id ;
+    
+    console.log('Voucher ID confirmation:', voucherId);
+    
+    this.epassport.voucher_to_cancel_confirm({
+      user_id: this.user?.id,
+      voucher_to_cancel_id: voucherId,
+      status: 'CANCELED'
+    }).subscribe({
+      next: (res) => {
+        this.isModalLoading = false;
+        this.toastService.show('Annulation du voucher confirmée avec succès !', 'success');
+        this.loadData();
+        this.loadPendingCancellationCount();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.isModalLoading = false;
+        console.error('Erreur lors de la confirmation de l\'annulation du voucher:', err);
+        const errorMessage = err?.error?.message || err?.message || 'Une erreur est survenue lors de la confirmation';
+        this.toastService.show('Erreur : ' + errorMessage, 'error');
+        this.cdr.detectChanges();
+      }
+    });
+  }
+  regenererVoucher() {
+    this.isModalLoading = true;
+    this.cdr.detectChanges();
+    this.epassport.regenerer_epassport_voucher({
+      voucher_id: this.operationData.id,
+      agent_id: this.user?.agent?.id
+    }).subscribe({
+      next: (res) => {
+        this.isModalLoading = false;
+
+        this.toastService.show('Voucher régénéré avec succès !', 'success');
+        this.loadData();
+        this.loadPendingCancellationCount();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.isModalLoading = false;
+        console.error('Erreur lors de la régénération du voucher:', err);
+        this.toastService.show('Erreur lors de la régénération du voucher : ' + err?.message, 'error');
+        this.cdr.detectChanges();
+      }
+    });
   }
 
 
@@ -891,6 +1212,14 @@ resetFilter() {
   this.end_date = null;
   this.reference = null;
   this.filterAmount = 0;
+  this.showPendingOnly = false;
+  this.loadData();
+}
+
+filterPendingCancellations() {
+  this.showPendingOnly = true;
+  this.fetchPagination.page = 0;
+  this.pagination.page = 1;
   this.loadData();
 }
 

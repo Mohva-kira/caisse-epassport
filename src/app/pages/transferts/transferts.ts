@@ -422,7 +422,7 @@ export class Transferts {
     }
   }
 
-  onActionAdmin(e: {action: string; item: any}){
+  onActionAdmin(e: {actionId: string; row: any}){
 
   }
 }

@@ -372,12 +372,12 @@ export class Services {
   handleCancel() {
     this.showConfirm = false;
   }
-  onAction(e: any) {
+  onAction(e: { actionId: string; row: any }) {
     console.log('Action received:', e);
-    if(e.action === 'view') { /* voir */ }
-    if(e.action === 'edit') { this.selectedService = e.item; this.openDialog('edit', e.item) }
-    if (e.action === 'delete') { 
-      this.selectedService = e.item; 
+    if(e.actionId === 'view') { /* voir */ }
+    if(e.actionId === 'edit') { this.selectedService = e.row; this.openDialog('edit', e.row) }
+    if (e.actionId === 'delete') { 
+      this.selectedService = e.row; 
       this.showConfirm = true;
     
     }

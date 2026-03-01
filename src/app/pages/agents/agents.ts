@@ -294,7 +294,7 @@ export class Agents {
   }
 
 
-  onActionAdmin(e: {action: string; item: any}){
+  onActionAdmin(e: {actionId: string; row: any}){
 
   }
   

@@ -455,7 +455,7 @@ export class Activity {
     this.loadData();
   }
 
-  onActionAdmin(e: {action: string; item: any}){
+  onActionAdmin(e: {actionId: string; row: any}){
 
   }
 }

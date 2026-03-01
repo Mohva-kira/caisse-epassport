@@ -28,6 +28,8 @@ import { ServicesService } from '../../services/services-service';
 
 import { AdminTable } from '../../components/admin-table/admin-table';
 import { Confirm } from '../../components/confirm/confirm';
+import { MenusService } from '../menus/menus-service';
+import { RolesDetails } from '../../components/roles-details/roles-details';
 
 
 
@@ -55,7 +57,8 @@ export class Roles {
     private dialog: MatDialog,
     private cdr: ChangeDetectorRef,
     private toastService: ToastService,
-    private rolesService: RolesService
+    private rolesService: RolesService,
+    private menusService: MenusService
   ) {}
 
   fields: any = roleFields;
@@ -67,10 +70,10 @@ export class Roles {
   successMessage: string = 'Le rôle a été créé avec succès.';
   isLoading: boolean = false;
   columns: TableColumn[] = [
-    { key: 'role.name', label: 'Nom', sortable: true},
-    { key: 'role.description', label: 'Description', sortable: true},
-    { key: 'role.createdAt', label: 'Date', sortable: true, format: 'date' },
-    { key: 'role.activate', label: 'Statut', sortable: true},
+    { key: 'name', label: 'Nom', sortable: true},
+    { key: 'description', label: 'Description', sortable: true},
+    { key: 'createdAt', label: 'Date', sortable: true, format: 'date' },
+    { key: 'activate', label: 'Statut', sortable: true},
   ];
 
   filters: TableFilter[] = [
@@ -82,8 +85,9 @@ export class Roles {
   fetchedPagination: TablePagination = { page: 0, pageSize: 10, total: 0 };
 
   actions: TableAction[] = [
-    { id: 'edit', label: 'Mise à jour', icon: 'edit' },
-    { id: 'delete', label: 'Suppr', confirm: true, icon: 'delete' },
+    {id: 'view', label: 'Voir', icon: 'eye'},
+    { id: 'edit', label: 'Modifier', icon: 'edit' },
+    { id: 'delete', label: 'Supprimer', confirm: true, icon: 'delete' },
   ];
 
   pageSize = 10;
@@ -98,6 +102,7 @@ export class Roles {
   selectedRole: any = null;
   showConfirm: boolean = false;
   roleData: any = null;
+  menuList: any = [];
 
   loadData() {
     this.isLoading = true;
@@ -117,6 +122,58 @@ export class Roles {
           this.isError = true;
           this.cdr.detectChanges();
         },
+    });
+  }
+
+
+  getMenus() {
+    this.menusService.getMenus().subscribe({
+      next: (response) => {
+        this.menuList = response.data;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Erreur lors de la récupération des menus:', error);
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+
+  openDetail(action: 'add' | 'view', row: any) {
+    let varDirection: Direction;
+    if (localStorage.getItem('isRtl') === 'true') {
+      varDirection = 'rtl';
+    } else {
+      varDirection = 'ltr';
+    }
+    const dialogRef = this.dialog.open(RolesDetails, {
+      width: '70vw',
+      maxWidth: '100vw',
+      maxHeight: '90vh',
+      data: {
+        distributeurs: row,
+        row: row,
+        type: 'roles',
+        menuList: this.menuList,
+        fields: this.fields,
+        onCancel: () => {
+          this.dialog.closeAll();
+        },
+      },
+      direction: varDirection,
+      autoFocus: false,
+    });
+
+    dialogRef.afterClosed().subscribe((result: any) => {
+      if (result) {
+        if (action === 'add') {
+          this.loadData();
+        } else {
+          this.loadData();
+        }
+        this.refreshTable();
+      }
     });
   }
 
@@ -145,6 +202,7 @@ export class Roles {
 
   ngOnInit() {
     this.loadData();
+    this.getMenus();
   }
 
   checkAlias(alias: string) {
@@ -321,6 +379,20 @@ export class Roles {
     });
   }
 
+  formSubmit(data: any) {
+    this.rolesService.addMenuToRole(data).subscribe({
+      next: (response) => {
+        console.log('Rôle créé avec succès:', response);
+        this.toastService.show('Rôle créé avec succès', 'success');
+        this.loadData();
+      },
+    });
+  }
+
+  submitPermissions(data: any) {
+    console.log('Submit permissions', data);
+  }
+
   handleRetry() {
     this.showAuthModal = false;
     this.isLoading = true;
@@ -355,19 +427,20 @@ export class Roles {
   handleCancel() {
     this.showConfirm = false;
   }
-  onAction(e: any) {
+  onAction(e: { actionId: string; row: any }) {
     console.log('Action received:', e);
-    if (e.action === 'view') {
-      /* voir */
+    if (e.actionId === 'view') {
+      this.roleData = e.row;
+      this.openDetail('view', e.row);
     }
-    if (e.action === 'edit') {
+    if (e.actionId === 'edit') {
       this.step = 3;
-      this.roleData = e.item;
-      this.openDialog('edit', e.item);
+      this.roleData = e.row;
+      this.openDialog('edit', e.row);
       this.cdr.detectChanges();
     }
-    if (e.action === 'delete') {
-      this.roleData = e.item;
+    if (e.actionId === 'delete') {
+      this.roleData = e.row;
       this.showConfirm = true;
     }
   }

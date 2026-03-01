@@ -37,6 +37,7 @@ import { Currency } from './admin/currency/currency';
 import { AgentService } from './admin/agent-service/agent-service';
 import { TypePassport } from './admin/type-passport/type-passport';
 import { TypeVoucher } from './admin/type-voucher/type-voucher';
+import { Menus } from './admin/menus/menus';
 
 
 export const routes: Routes = [
@@ -57,7 +58,7 @@ export const routes: Routes = [
         path: 'admin/dashboard',
         component: DashboardAdmin,
         data: { title: 'Tableau de bord', roles: ['ADMIN'] },
-        // canActivate: [authGuard]
+        canActivate: [authGuard]
     },
     {
         path: 'admin/reseau',
@@ -196,6 +197,18 @@ export const routes: Routes = [
         path: 'admin/parametres/type-voucher',
         component: TypeVoucher,
         data: { title: 'Types de vouchers', roles: ['ADMIN'] },
+        canActivate: [authGuard]
+    },
+    {
+        path: 'admin/parametres/menus',
+        component: Menus,
+        data: { title: 'Menus', roles: ['ADMIN'] },
+        canActivate: [authGuard]
+    },
+    {
+        path: 'admin/parametres/roles',
+        component: Roles,
+        data: { title: 'Rôles', roles: ['ADMIN'] },
         canActivate: [authGuard]
     },
     // {

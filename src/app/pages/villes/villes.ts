@@ -258,15 +258,15 @@ export class Villes {
     this.cdr.detectChanges();
   }
 
-  onAction(event: { action: string; item: any }): void {
+  onAction(event: { actionId: string; row: any }): void {
     console.log('Action', event);
-    if (event.action === 'edit') {
-      this.selectedVille = event.item;
+    if (event.actionId === 'edit') {
+      this.selectedVille = event.row;
       this.loadPays(); // Recharger les pays avant d'ouvrir le dialog
-      this.openDialog('edit', event.item);
-    } else if (event.action === 'delete') {
+      this.openDialog('edit', event.row);
+    } else if (event.actionId === 'delete') {
       this.showConfirm = true;
-      this.selectedVille = event.item;
+      this.selectedVille = event.row;
     }
   }
 }

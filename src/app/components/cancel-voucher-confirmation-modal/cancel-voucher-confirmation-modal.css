@@ -1,0 +1,4 @@
+/* Styles spécifiques pour le modal de confirmation d'annulation */
+:host {
+  display: block;
+}

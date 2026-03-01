@@ -61,13 +61,14 @@ constructor(private dialog: MatDialog,
   isLoading: boolean = false;
   selectedUser: any = null;
   columns: TableColumn[] = [
-    // { key: 'id', label: 'ID', sortable: true },
-    // { key: 'name', label: 'Nom', sortable: true },
+    { key: 'full_name ', label: 'Nom', sortable: true },
     { key: 'phone_number', label: 'Téléphone', sortable: true },
-    { key: 'email', label: 'Email', sortable: true },
+    { key: 'username', label: 'Email', sortable: true },
+
+    // { key: 'role.name', label: 'Role', sortable: true },
     
     // { key: 'createdAt', label: 'Date', sortable: true, format: 'date',  },
-    // { key: 'activate', label: 'Statut', sortable: true}
+    { key: 'activate', label: 'Statut', sortable: true}
   ];
   
 
@@ -102,7 +103,7 @@ constructor(private dialog: MatDialog,
       next: (response) => {
         console.log('Agents récupérés avec succès:', response);
         // Mettre à jour les données de la table avec la réponse de l'API
-        this.data = response.data?.items || []; // Assurez-vous que la réponse contient une propriété 'agents'
+        this.data = response.data || []; // Assurez-vous que la réponse contient une propriété 'agents'
         this.pagination.total = response.data?.length; // Mettre à jour le total pour la pagination
         this.isLoading = false;
         this.isError = false;
@@ -375,16 +376,16 @@ constructor(private dialog: MatDialog,
     this.cdr.detectChanges();
   }
 
-  onAction(e: any) {
+  onAction(e: { actionId: string; row: any }) {
     console.log('Action:', e);
-    this.selectedUser = e.item;
-    if(e.action === 'view') { /* voir */ }
-    if(e.action === 'edit') { 
-      this.selectedUser = e.item; // S'assurer que selectedUser est défini
-      this.openDialog('edit', e.item);
+    this.selectedUser = e.row;
+    if(e.actionId === 'view') { /* voir */ }
+    if(e.actionId === 'edit') { 
+      this.selectedUser = e.row; // S'assurer que selectedUser est défini
+      this.openDialog('edit', e.row);
     }
-    if(e.action === 'delete') {
-      this.deleteuser(e.item);
+    if(e.actionId === 'delete') {
+      this.deleteuser(e.row);
     }
   }
   

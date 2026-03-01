@@ -231,13 +231,13 @@ export class Zones {
     this.dialog.closeAll();
   }
 
-  onAction(event: { action: string; item: any }): void {
+  onAction(event: { actionId: string; row: any }): void {
     console.log('Action', event);
-    if (event.action === 'edit') {
-      this.openDialog('edit', event.item);
-    } else if (event.action === 'delete') {
+    if (event.actionId === 'edit') {
+      this.openDialog('edit', event.row);
+    } else if (event.actionId === 'delete') {
       this.showConfirm = true;
-      this.selectedZone = event.item;
+      this.selectedZone = event.row;
     }
   }
 }

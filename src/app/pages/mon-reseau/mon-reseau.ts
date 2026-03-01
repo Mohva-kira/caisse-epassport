@@ -214,14 +214,14 @@ export class MonReseau {
     this.isLoading = false;
   }
 
-  onAction(event:any) {
+  onAction(event: {actionId: string; row: any}) {
     console.log('Action triggered:', event);
     if (event.actionId === 'voir') {
       this.openAgentDetail(event.row);
     }
   }
 
-  onActionAdmin(event:any) {
+  onActionAdmin(event: {actionId: string; row: any}) {
     console.log('Admin action triggered:', event);
     if (event.actionId === 'voir') {
       this.openAgentDetail(event.row);

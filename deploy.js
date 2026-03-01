@@ -3,6 +3,29 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
+// Charger les variables d'environnement depuis le fichier .env
+try {
+  require('dotenv').config();
+} catch (error) {
+  // Fallback: charger manuellement le fichier .env si dotenv n'est pas installé
+  const envPath = path.join(__dirname, '.env');
+  if (fs.existsSync(envPath)) {
+    const envContent = fs.readFileSync(envPath, 'utf8');
+    envContent.split('\n').forEach(line => {
+      const trimmedLine = line.trim();
+      if (trimmedLine && !trimmedLine.startsWith('#')) {
+        const [key, ...valueParts] = trimmedLine.split('=');
+        if (key && valueParts.length > 0) {
+          const value = valueParts.join('=').trim();
+          process.env[key.trim()] = value;
+        }
+      }
+    });
+  }
+}
+
+const { DEPLOY_USERNAME, DEPLOY_PASSWORD, DEPLOY_HOST, DEPLOY_PORT, DEPLOY_PATH, DEPLOY_ALIAS, DEPLOY_DOMAIN, DEPLOY_API_BACKEND, DEPLOY_NGINX_CONFIG_FILE } = process.env;
+
 // Configuration de déploiement unifiée
 const CONFIG = {
   // Build configuration
@@ -10,18 +33,18 @@ const CONFIG = {
   archiveName: 'agency_banking.tar.gz',
   
   // Server configuration
-  remoteHost: '172.10.10.51',
-  remoteUser: 'root',
-  remotePort: 22,
-  remotePath: '/var/www/agency_banking',
+  remoteHost: DEPLOY_HOST,
+  remoteUser: DEPLOY_USERNAME,
+  remotePort: DEPLOY_PORT,
+  remotePath: DEPLOY_PATH,
   
   // Web server configuration
-  alias: 'agency_banking',
-  domain: '172.10.10.51',
-  apiBackend: 'http://172.10.10.5:3009/agency-banking-api',
+  alias: DEPLOY_ALIAS,
+  domain: DEPLOY_DOMAIN,
+  apiBackend: DEPLOY_API_BACKEND,
   
   // Files
-  nginxConfigFile: 'agency_banking.conf',
+  nginxConfigFile: DEPLOY_NGINX_CONFIG_FILE,
   htaccessFile: '.htaccess'
 };
 

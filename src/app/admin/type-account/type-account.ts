@@ -372,19 +372,19 @@ export class TypeAccount {
   handleCancel() {
     this.showConfirm = false;
   }
-  onAction(e: any) {
+  onAction(e: { actionId: string; row: any }) {
     console.log('Action received:', e);
-    if (e.action === 'view') {
+    if (e.actionId === 'view') {
       /* voir */
     }
-    if (e.action === 'edit') {
+    if (e.actionId === 'edit') {
       this.step = 3;
-      this.accountData = e.item;
-      this.openDialog('edit', e.item);
+      this.accountData = e.row;
+      this.openDialog('edit', e.row);
       this.cdr.detectChanges();
     }
-    if (e.action === 'delete') {
-      this.accountData = e.item;
+    if (e.actionId === 'delete') {
+      this.accountData = e.row;
       this.showConfirm = true;
     }
   }

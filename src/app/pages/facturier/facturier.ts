@@ -340,17 +340,17 @@ export class Facturier {
   }
 
 
-  onAction(e: any) {
+  onAction(e: { actionId: string; row: any }) {
     console.log('Action:', e);
-    console.log('Item:', e.item);
-    this.selectedFacturier = e.item;  
-    if(e.action === 'view') { /* voir */ }
-    if(e.action === 'edit') { this.openDialog('edit', e.item) }
-    if (e.action === 'delete') { 
-        console.log('delete', e.item);
+    console.log('Item:', e.row);
+    this.selectedFacturier = e.row;  
+    if(e.actionId === 'view') { /* voir */ }
+    if(e.actionId === 'edit') { this.openDialog('edit', e.row) }
+    if (e.actionId === 'delete') { 
+        console.log('delete', e.row);
       this.showConfirm = true;
       this.cdr.detectChanges();
-      this.selectedFacturier = e.item;
+      this.selectedFacturier = e.row;
     }
   }
 

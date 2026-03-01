@@ -87,18 +87,37 @@
             </ng-container>
           </td>
           <td *ngIf="actions.length" class="px-4 py-3 border-b border-gray-200 text-right">
-            <div class=" gap-2 flex justify-center items-center">
-              <button
-                *ngFor="let a of actions"
-                [ngClass]="a.id === 'access' && row.status_access === 0 ? '' : 'bg-primary-900 hover:bg-primary-800'"
-                class="px-2 py-1 cursor-pointer text-black text-[11px] rounded-2xl font-medium transition flex items-center gap-1"
-                (click)="doAction(a, row)"
-              >
+            <div class="gap-3 flex justify-center items-center">
+              <ng-container *ngFor="let a of actions">
+                <button
+                  *ngIf="shouldShowAction(a, row)"
+                  [ngClass]="
+                    a.id === 'cancel'
+                      ? 'bg-red-50 border border-red-200 hover:bg-red-100 hover:shadow-md'
+                      : a.id === 'access' && row.status_access === 0
+                      ? 'bg-white border border-gray-200 hover:bg-gray-50 hover:shadow-md'
+                      : (a.id === 'suppr' && row.activate) ||
+                        (a.id === 'delete' && row.activate) ||
+                        (a.id === 'imprimer' && row.status_access === 0)
+                      ? 'bg-green-50 border border-green-200 hover:bg-green-100 hover:shadow-md'
+                      : 'bg-white border border-gray-200 hover:bg-primary-50 hover:border-primary-300 hover:shadow-md'
+                  "
+                  class="p-2 cursor-pointer rounded-lg font-medium transition-all duration-200 ease-in-out flex items-center justify-center shadow-sm hover:shadow-md"
+                  (click)="doAction(a, row)"
+                >
                 <ng-container *ngIf="getActionIcon(a.id, row) as icon">
                   <ng-icon
                     [name]="icon"
                     [ngClass]="
-                      row.activate  || row.status_access === 0  ? 'text-green-600' : 'text-red-600'
+                      a.id === 'cancel'
+                        ? 'text-red-600'
+                        : (a.id === 'suppr' && row.activate) ||
+                          (a.id === 'delete' && row.activate) ||
+                          (a.id === 'imprimer' && row.status_access === 0)
+                        ? 'text-green-600'
+                        : (a.id === 'regenerer' && row.status_access !== 0)
+                        ? 'text-gray-400'
+                        : 'text-gray-700'
                     "
                     [matTooltip]="
                       a.id === 'suppr'
@@ -111,24 +130,18 @@
                         ? 'Accès non disponible'
                         : a.label
                     "
-                    [style.color]="
-                      (row.activate && a.id === 'suppr') ||
-                      a.id === 'delete' ||
-                      row.status_access === 0 && a.id === 'access'
-                        ? '#16a34a'
-                        : '#fff00'
-                    "
                     matTooltipPosition="above"
                     matTooltipShowDelay="300"
                     matTooltipHideDelay="0"
-                    class="inline-block font-bold w-10 h-10"
+                    class="inline-block w-5 h-5"
                     size="18"
-                    [attr.aria-label]="row.activate ? 'Activer' : 'Desactiver'"
+                    [attr.aria-label]="a.id === 'suppr' ? (row.activate ? 'Désactiver' : 'Activer') : a.label"
                   >
                   </ng-icon>
                 </ng-container>
                 <!-- {{ a.label }} -->
-              </button>
+                </button>
+              </ng-container>
             </div>
           </td>
         </tr>

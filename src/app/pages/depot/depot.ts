@@ -863,10 +863,10 @@ export class Depot {
   
 
 
-  onActionAdmin(e: {action: string; item: any}){
-    if (e.action === 'voir') {
+  onActionAdmin(e: {actionId: string; row: any}){
+    if (e.actionId === 'voir') {
       // voir
-      this.operationData = e.item
+      this.operationData = e.row
       this.openDetail()
       /* supprimer */
     }

@@ -21,6 +21,61 @@ export const depotFields = [
   },
 ];
 
+
+export const menusFields = [
+  {
+    field_id: 'label',
+    field_name: 'Nom du menu',
+    required: true,
+    type: 'text',
+    placeholder: 'Nom du menu',
+  },
+  {
+    field_id: 'icon',
+    field_name: 'Icone du menu',
+    required: true,
+    type: 'text',
+    placeholder: 'Icone du menu',
+  },
+  {
+    field_id: 'route',
+    field_name: 'Route du menu',
+    required: true,
+    type: 'text',
+    placeholder: 'Route du menu',
+  },
+  {
+    field_id: 'children',
+    field_name: 'Sous menu',
+    required: false,
+    type: 'array',
+    placeholder: 'Sous menu',
+    fields: [
+      {
+        field_id: 'label',
+        field_name: 'Nom du sous menu',
+        required: true,
+        type: 'text',
+        placeholder: 'Nom du sous menu',
+      },
+      {
+        field_id: 'icon',
+        field_name: 'Icone du sous menu',
+        required: true,
+        type: 'text',
+        placeholder: 'Icone du sous menu',
+      },
+      {
+        field_id: 'route',
+        field_name: 'Route du sous menu',
+        required: true,
+        type: 'text',
+        placeholder: 'Route du sous menu',
+      },
+    ],
+  },
+];
+
 export const paramAgentFields = [
   {
     field_id: 'agent_id',

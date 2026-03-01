@@ -3,10 +3,10 @@ import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { 
-  heroPlus, 
-  heroUser, 
-  heroCog6Tooth,
-  heroUserPlus,
+  heroUsers,
+  heroClock,
+  heroUserGroup,
+  heroChatBubbleLeftRight,
   heroBuildingStorefront,
   heroWrenchScrewdriver
 } from '@ng-icons/heroicons/outline';
@@ -19,45 +19,68 @@ import {
   styleUrl: './quick-actions.css',
   providers: [
     provideIcons({ 
-      heroPlus, 
-      heroUser, 
-      heroCog6Tooth,
-      heroUserPlus,
+      heroUsers,
+      heroClock,
+      heroUserGroup,
+      heroChatBubbleLeftRight,
       heroBuildingStorefront,
       heroWrenchScrewdriver
     })
   ],
 })
 export class QuickActions {
-@Input() data = [
-  { id: 0, title: 'Vouchers epassport', icon: 'heroUserPlus', color: 'bg-blue-500', route: '/operations/paiement/epassport' },
-    { id: 1, title: 'Gestion des reseaux', icon: 'heroBuildingStorefront', color: 'bg-green-500', route: '/admin/reseau/agences' },
-    { id: 3, title: 'Gestion des services', icon: 'heroWrenchScrewdriver', color: 'bg-purple-500', route: '/admin/services/epassport' },
-  
-]
+  @Input() pendingCancellationCount: number = 0;
 
-getIconPath(icon: string): string {
-  return icon;
-}
+  @Input() data = [
+    { 
+      id: 0, 
+      title: 'Gestion des agents', 
+      icon: 'heroUsers', 
+      color: 'indigo',
+      route: '/admin/agents'
+    },
+    { 
+      id: 1, 
+      title: 'Vouchers en attente d\'annulation', 
+      icon: 'heroClock', 
+      color: 'amber',
+      route: '/admin/paiement/epassport',
+      queryParams: { status: 'WAITING' }
+    },
+    { 
+      id: 2, 
+      title: 'Gestion des utilisateurs', 
+      icon: 'heroUserGroup', 
+      color: 'emerald',
+      route: '/admin/users'
+    },
+   
+  ]
 
-getActionColor(color: number): string {
-  switch(color) {
-    case 0: return 'bg-purple-500';
-    case 1: return 'bg-yellow-500';
-    case 2: return 'bg-green-500';
-    case 3: return 'bg-green-500';
-    default: return 'bg-red-300';
+  getActionColor(color: string): string {
+    const colorMap: { [key: string]: string } = {
+      'indigo': 'bg-indigo-500 hover:bg-indigo-600',
+      'amber': 'bg-amber-500 hover:bg-amber-600',
+      'emerald': 'bg-emerald-500 hover:bg-emerald-600',
+      'rose': 'bg-rose-500 hover:bg-rose-600'
+    };
+    return colorMap[color] || 'bg-gray-500 hover:bg-gray-600';
   }
-}
 
-getIconColor(color: number): string {
-  switch(color) {
-    case 0: return 'bg-purple-100 text-purple-600';
-    case 1: return 'bg-yellow-100 text-yellow-600';
-    case 2: return 'bg-green-100 text-green-600';
-    case 3: return 'bg-green-500';
-    default: return 'bg-red-100 text-red-600';
+  getIconColor(color: string): string {
+    const colorMap: { [key: string]: string } = {
+      'indigo': 'bg-indigo-100 text-indigo-600',
+      'amber': 'bg-amber-100 text-amber-600',
+      'emerald': 'bg-emerald-100 text-emerald-600',
+      'rose': 'bg-rose-100 text-rose-600'
+    };
+    return colorMap[color] || 'bg-gray-100 text-gray-600';
   }
-}
 
+  getBadgeCount(item: any): number | null {
+    if (item.id === 1 && this.pendingCancellationCount > 0) {
+      return this.pendingCancellationCount;
+    }
+    return null;
+  }
 }

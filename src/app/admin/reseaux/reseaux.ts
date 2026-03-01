@@ -10,7 +10,7 @@ import { ClientService } from '../../services/client-service';
 import { ToastService } from '../../components/toast-component/toats-service';
 import { ServiceServicesList } from '../../pages/services/service-services-list';
 import { AllFieldsFormComponent } from '../../components/form-dialog/form-dialog.component';
-import { TablePagination } from '../../components/table/table';
+import { TablePagination, TableFilter, TableAction, TableColumn } from '../../components/table/table';
 import { currentService, currentUser } from '../../constants/state';
 import { accountFields, agenceFields, agentFields } from '../../constants/fields';
 import { Direction } from '@angular/cdk/bidi';
@@ -76,7 +76,7 @@ export class Reseaux implements OnInit, AfterViewInit {
   ];
 
   // Configuration des colonnes pour le tableau
-  columns = [
+  columns: TableColumn[] = [
    
     {
       key: 'name',
@@ -106,7 +106,7 @@ export class Reseaux implements OnInit, AfterViewInit {
       key: 'createdAt',
       label: 'Date de création',
       type: 'date',
-      format: 'date',
+      format: 'date' as const,
       sortable: true
     },
     
@@ -123,12 +123,14 @@ export class Reseaux implements OnInit, AfterViewInit {
     
   ];
 
-  filters = { search: '', status: '', role: '' };
+  filters: TableFilter[] = [
+    { key: 'search', label: 'Recherche', type: 'text', placeholder: 'Rechercher...' }
+  ];
   pagination = { page: 1, pageSize: 10, total: 0 };
-  actions = [
-    { id: 'view', label: 'Voir', icon: 'heroEye', color: 'text-blue-600' },
-    { id: 'edit', label: 'Modifier', icon: 'edit', color: 'text-green-600',  },
-    { id: 'delete', label: 'Supprimer', icon: 'delete', color: 'text-red-600', confirm: true }
+  actions: TableAction[] = [
+    { id: 'view', label: 'Voir', icon: 'heroEye', color: 'primary' as const },
+    { id: 'edit', label: 'Modifier', icon: 'edit', color: 'primary' as const },
+    { id: 'delete', label: 'Supprimer', icon: 'delete', color: 'warn' as const, confirm: true }
   ];
 
   // Données mock
@@ -643,8 +645,8 @@ onZoneLatitudeChange(event: any): void {
     return dataToUse.reduce((total: number, item: any) => total + item.value, 0);
   }
 
-  onAction(event: { action: string; item: any }): void {
-    console.log('Action:', event.action, 'Item:', event.item);
+  onAction(event: { actionId: string; row: any }): void {
+    console.log('Action:', event.actionId, 'Item:', event.row);
   }
 
   addNew(): void {
@@ -819,21 +821,21 @@ onZoneLatitudeChange(event: any): void {
     this.showConfirm = false;
   }
 
-  onActionAdmin(e:any){
+  onActionAdmin(e: {actionId: string; row: any}){
     console.log('Action:', e);
-    this.selectedAgent = e.item;
-    if(e.action === 'view') {
-      this.agentDetail(e.item);
+    this.selectedAgent = e.row;
+    if(e.actionId === 'view') {
+      this.agentDetail(e.row);
     }
-    if(e.action === 'edit') {
-      console.log('Données de l\'agent pour édition:', e.item);
-      this.selectedAgent = e.item;
+    if(e.actionId === 'edit') {
+      console.log('Données de l\'agent pour édition:', e.row);
+      this.selectedAgent = e.row;
       this.step = 3;
       this.formStep = 1;
-      this.openDialog('edit', e.item);
+      this.openDialog('edit', e.row);
     }
-    if(e.action === 'delete') {
-      this.deleteZone(e.item);
+    if(e.actionId === 'delete') {
+      this.deleteZone(e.row);
     }
   }
 }
